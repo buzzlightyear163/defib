@@ -60,8 +60,9 @@ async function shockTest(s, mint, phaseWanted) {
     try { list = list.concat(await getJSON(u)) } catch (e) { }
   }
   const t22 = [...new Map(list.filter(t => t.id.endsWith("pump") && t.tokenProgram === TOKEN_2022_PROGRAM_ID.toBase58()).map(t => [t.id, t])).values()];
-  const onCurve = t22.filter(t => t.bondingCurve != null && t.bondingCurve > 5 && t.bondingCurve < 95).sort((a, b) => (b.stats1h?.numTraders || 0) - (a.stats1h?.numTraders || 0));
-  const graduated = [GRADUATED_DEFAULT, ...t22.filter(t => t.graduatedPool && t.bondingCurve === 100).map(t => t.id)];
+  const busy = t => (t.stats5m?.numBuys || 0) + (t.stats1h?.numTraders || 0);
+  const onCurve = t22.filter(t => t.launchpad === "pump.fun" && !t.graduatedPool).sort((a, b) => busy(b) - busy(a));
+  const graduated = [GRADUATED_DEFAULT, ...t22.filter(t => t.graduatedPool).sort((a, b) => busy(b) - busy(a)).map(t => t.id)];
   out.candidates = { token2022: t22.length, onCurve: onCurve.length, graduated: graduated.length - 1 };
 
   // 1. feed + filter
@@ -75,7 +76,7 @@ async function shockTest(s, mint, phaseWanted) {
 
   // 2 + 4. the curve
   out.curve = { ok: null, skipped: "no Token-2022 coin on the curve in the trending lists" };
-  for (const t of onCurve.slice(0, 6)) {
+  for (const t of onCurve.slice(0, 8)) {
     try {
       const r = await shockTest(s, new PublicKey(t.id), "curve");
       if (r.ok === null) continue;
@@ -97,7 +98,7 @@ async function shockTest(s, mint, phaseWanted) {
 
   // 3. claim, for a creator who is a plain wallet with fees waiting (the engine wallet will be one)
   out.claim = { ok: null, skipped: "no plain-wallet creator with fees waiting" };
-  for (const t of [...onCurve, ...t22.filter(t => t.bondingCurve === 100)].slice(0, 30)) {
+  for (const t of [...onCurve.slice(0, 15), ...t22.filter(t => t.graduatedPool).slice(0, 15)]) {
     try {
       const mint = new PublicKey(t.id);
       const bc = await s.pump.fetchBondingCurve(mint);

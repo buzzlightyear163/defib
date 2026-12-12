@@ -18,7 +18,7 @@ const CONFIG = JSON.parse(fs.readFileSync(path.join(__dirname, "config.json"), "
 const RULES = CONFIG.rules;
 const WSOL = new PublicKey("So11111111111111111111111111111111111111112");
 const DATAPI = "https://datapi.jup.ag/v1";
-const RPC = process.env.RPC_URL || "https://solana-rpc.publicnode.com";
+const RPC = process.env.RPC_URL || "https://api.mainnet-beta.solana.com";
 const LAMPORTS = 1e9;
 const DECIMALS = 6;
 
@@ -89,11 +89,10 @@ async function market(s, mint) {
   const info = await s.conn.getAccountInfo(poolKey);
   if (!info) throw new Error("curve complete but no PumpSwap pool yet");
   const pool = PUMP_AMM_SDK.decodePool(info);
-  const [b, q] = await Promise.all([
-    s.conn.getTokenAccountBalance(pool.poolBaseTokenAccount, "confirmed"),
-    s.conn.getTokenAccountBalance(pool.poolQuoteTokenAccount, "confirmed")
-  ]);
-  const base = +b.value.uiAmountString, quote = +q.value.uiAmountString;
+  // raw token-account amounts (u64 at byte 64, same layout for Token and Token-2022)
+  const [b, q] = await s.conn.getMultipleAccountsInfo([pool.poolBaseTokenAccount, pool.poolQuoteTokenAccount], "confirmed");
+  if (!b || !q) throw new Error("pool vaults not found");
+  const base = Number(b.data.readBigUInt64LE(64)) / 10 ** DECIMALS, quote = Number(q.data.readBigUInt64LE(64)) / LAMPORTS;
   return { phase: "amm", price: quote / base, poolSol: quote, creator: pool.coinCreator, poolKey, pool };
 }
 
