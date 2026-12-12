@@ -18,6 +18,8 @@ const pathOf = pts => "M" + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)
 const MAT = {
   white: { top: ["#FFFFFF", "#E4EAEC"], side: ["#C9D2D6", "#8E9BA1"], shade: "#5D6B72", hi: "#FFFFFF", shadow: "#7A1A05" },
   graphite: { top: ["#3A464C", "#11171A"], side: ["#11171A", "#05080A"], shade: "#000000", hi: "#C7D6DB", shadow: "#0D1215" },
+  black: { top: ["#1A1E21", "#000000"], side: ["#000000", "#000000"], shade: "#000000", hi: "#8C989D", shadow: "#0D1215" },
+  red: { top: ["#FF6A45", "#E2300A"], side: ["#C8290A", "#6E1503"], shade: "#5A1002", hi: "#FFE1D6", shadow: "#8A1D05" },
   coral: { top: ["#FF9A78", "#FF4B1F"], side: ["#D9330E", "#8A1D05"], shade: "#6E1503", hi: "#FFE3D8", shadow: "#8A1D05" },
   glass: { top: ["#FFFFFF", "#DDEFEE"], side: ["#4A5A60", "#1C2428"], shade: "#000000", hi: "#FFFFFF", shadow: "#000000" }
 };
