@@ -1,0 +1,78 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:"Host Grotesk";font-weight:800;src:url(../../site/fonts/host-grotesk-latin-800-normal.woff2)}
+@font-face{font-family:"Host Grotesk";font-weight:600;src:url(../../site/fonts/host-grotesk-latin-600-normal.woff2)}
+@font-face{font-family:"Host Grotesk";font-weight:500;src:url(../../site/fonts/host-grotesk-latin-500-normal.woff2)}
+@font-face{font-family:"Saira Condensed";font-weight:700;src:url(../../site/fonts/saira-condensed-latin-700-normal.woff2)}
+@font-face{font-family:"Saira Condensed";font-weight:600;src:url(../../site/fonts/saira-condensed-latin-600-normal.woff2)}
+@font-face{font-family:"Martian Mono";font-weight:500;src:url(../../site/fonts/martian-mono-latin-500-normal.woff2)}
+*{margin:0;box-sizing:border-box} html,body{width:1600px;height:900px;overflow:hidden}
+#a{position:relative;width:1600px;height:900px;overflow:hidden;background:radial-gradient(90% 110% at 75% 45%,#FFFFFF 0%,#EEF1F2 45%,#DCE2E5 100%)}
+#bg{position:absolute;inset:0}
+.t{position:absolute;font-family:"Host Grotesk";color:#0D1215}
+.chip{display:inline-flex;align-items:center;gap:12px;padding:10px 20px 10px 16px;border-radius:999px;background:#fff;border:1px solid rgba(13,18,21,.08);font-family:"Martian Mono";font-size:19px;letter-spacing:.04em;color:#3C474D;box-shadow:0 10px 24px -16px rgba(13,18,21,.45)}
+.chip i{width:12px;height:12px;border-radius:50%;background:#2FBF85;box-shadow:0 0 0 6px rgba(47,191,133,.18)}
+.h{font-weight:800;font-size:104px;line-height:.93;letter-spacing:-.05em}
+.u{position:relative;white-space:nowrap}
+.u svg{position:absolute;left:0;bottom:-.08em;width:calc(100% + .2em);height:.34em;overflow:visible}
+.sub{font-weight:500;font-size:28px;line-height:1.4;color:#3C474D;max-width:640px}
+.sub b{color:#0D1215;font-weight:600}
+.keys{display:flex;gap:12px}
+.keys div{padding:14px 18px 15px;border-radius:16px;background:linear-gradient(180deg,#fff,#F1F4F5);border:1px solid rgba(13,18,21,.07);box-shadow:0 1px 0 #fff inset,0 12px 26px -18px rgba(13,18,21,.5)}
+.keys small{display:block;font-family:"Martian Mono";font-size:12px;letter-spacing:.1em;color:#9AA4A9}
+.keys b{display:block;margin-top:6px;font-family:"Saira Condensed";font-weight:700;font-size:28px;letter-spacing:.02em}
+.tk{font-family:"Martian Mono";font-weight:500;font-size:26px;color:#FF4B1F;letter-spacing:.04em}
+.dev{position:absolute;border-radius:28px;padding:14px;background:linear-gradient(160deg,#fff 0%,#F3F5F6 45%,#E6EAEC 100%);box-shadow:0 1px 0 #fff inset,0 0 0 1px rgba(13,18,21,.07),0 50px 90px -40px rgba(13,18,21,.5),0 20px 40px -26px rgba(13,18,21,.35)}
+.top{display:flex;align-items:center;gap:10px;padding:2px 8px 12px;font-family:"Martian Mono";font-size:11px;letter-spacing:.12em;color:#9AA4A9;text-transform:uppercase}
+.top i{width:8px;height:8px;border-radius:9px;background:#3BE0A0;box-shadow:0 0 6px rgba(59,224,160,.9)}
+.top span:last-child{margin-left:auto}
+.scr{position:relative;border-radius:18px;background:radial-gradient(120% 140% at 50% 0%,#0F1518,#090D0F 70%);overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 0 5px #20282C,0 0 0 6px rgba(255,255,255,.7),inset 0 2px 18px rgba(0,0,0,.7)}
+.scr svg{display:block}
+.st{position:absolute;left:16px;top:14px;display:flex;align-items:center;gap:10px;height:42px;padding:0 14px;border-radius:12px;background:#FF4B1F;font-family:"Saira Condensed";font-weight:700;font-size:21px;letter-spacing:.09em;color:#fff}
+.st i{width:9px;height:9px;border-radius:9px;background:#fff}
+.st small{font-family:"Martian Mono";font-weight:500;font-size:9px;letter-spacing:.1em;color:rgba(255,255,255,.85);margin-left:10px}
+.ctl{display:flex;align-items:center;gap:16px;padding:14px 8px 4px}
+.cap{flex:1}
+.cap .l{display:flex;justify-content:space-between;font-family:"Martian Mono";font-size:10px;letter-spacing:.1em;color:#6B767C;text-transform:uppercase}
+.cap .l b{font-family:"Saira Condensed";font-size:16px;color:#0D1215;letter-spacing:.04em}
+.cells{position:relative;display:grid;grid-template-columns:repeat(22,1fr);gap:3px;margin-top:8px;padding:5px;border-radius:11px;background:#DCE1E3;box-shadow:inset 0 1px 3px rgba(13,18,21,.18),0 1px 0 #fff}
+.cells i{height:20px;border-radius:3px;background:#C9D0D3}
+.cells i.on{background:linear-gradient(180deg,#FFCF6A,#FFB21E);box-shadow:0 0 8px rgba(255,178,30,.55)}
+.cells i.full{background:linear-gradient(180deg,#FF8E6E,#FF4B1F);box-shadow:0 0 10px rgba(255,75,31,.6)}
+.cells .arm{position:absolute;top:-4px;bottom:-4px;width:2px;background:#0D1215;border-radius:2px}
+.btn{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#FF8A66,#FF4B1F 60%,#D9330E);color:#fff;font-family:"Saira Condensed";font-weight:700;font-size:16px;letter-spacing:.06em;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 -3px 6px rgba(0,0,0,.18) inset,0 0 0 4px #E9EDEE,0 0 0 5px rgba(13,18,21,.1),0 10px 20px -8px rgba(217,51,14,.7)}
+.sb{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#FAFBFB,#DFE4E6);box-shadow:0 1px 0 #fff inset,0 -2px 4px rgba(13,18,21,.1) inset,0 0 0 1px rgba(13,18,21,.1),0 6px 12px -6px rgba(13,18,21,.5);font-family:"Saira Condensed";font-weight:700;font-size:20px;color:#3C474D}
+.vit{position:absolute;top:14px;height:42px;padding:6px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);width:170px}
+.vit small{display:block;font-family:"Martian Mono";font-size:8.5px;letter-spacing:.12em;color:#71848A}
+.vit b{font-family:"Saira Condensed";font-weight:600;font-size:20px;color:#FF7A55}
+.foot{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;border-top:1px solid rgba(255,255,255,.06)}
+.foot div{padding:12px 16px 14px;border-right:1px solid rgba(255,255,255,.06)}
+.foot small{display:block;font-family:"Martian Mono";font-size:8.5px;letter-spacing:.12em;color:#71848A;text-transform:uppercase}
+.foot b{display:block;margin-top:4px;font-family:"Saira Condensed";font-weight:600;font-size:24px;color:#E8F2F2}
+</style><script src="gfx.js"></script></head><body><div id="a"><svg id="bg" viewBox="0 0 1600 900"></svg>
+<div class="t" style="left:96px;top:92px;display:flex;align-items:center;gap:22px"><span class="chip"><i></i>Live on pump.fun</span><span class="tk">$DEFIB</span></div>
+<div class="t h" style="left:90px;top:190px">Only fires<br>when the chart<br><span class="u">flatlines.<svg viewBox="0 0 300 40" preserveAspectRatio="none"><path d="M0 26 H222 L234 26 L242 4 L252 38 L260 26 H300" stroke="#FF4B1F" stroke-width="7" fill="none" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></span></div>
+<div class="t sub" style="left:96px;top:560px">Creator fees charge the engine. A dead minute or a <b>−5% step</b> fires one big buy of $DEFIB, <b>burned in the same transaction.</b> It never sells.</div>
+<div class="t keys" style="left:96px;top:710px"><div><small>FLATLINE</small><b>30 s</b></div><div><small>STEP</small><b>−5%</b></div><div><small>BURN</small><b>100%</b></div></div>
+<div class="dev" style="left:842px;top:150px;width:680px">
+ <div class="top"><i></i><span>DEFIB-1 · Engine monitor</span><span>Fees → shock → burn</span></div>
+ <div class="scr"><svg id="sc" width="652" height="330" viewBox="0 0 652 330"></svg>
+  <div class="st"><i></i>FIRING<small>FLATLINE 30 S</small></div>
+  <div class="foot"><div><small>Charge</small><b style="color:#FFB21E">armed</b></div><div><small>Buy</small><b>exact N</b></div><div><small>Burn</small><b>same N</b></div><div><small>Sells</small><b>never</b></div></div>
+ </div>
+ <div class="ctl"><div class="cap"><div class="l"><span>Charge</span><b>ARMED</b></div><div class="cells" id="cells"><span class="arm" style="left:62%"></span></div></div><div class="sb">1</div><div class="sb">2</div><div class="btn">SHOCK</div></div>
+</div></div>
+<script>
+document.fonts.ready.then(()=>{
+ bg.innerHTML=FILTERS+paper(1600,900,"255,75,31",.1,.05,60,12);
+ const c=document.getElementById('cells');for(let i=0;i<22;i++){const e=document.createElement('i');e.className=i<14?'full':'';c.appendChild(e)}
+ let g='';for(let x=10;x<652;x+=24)g+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="330" stroke="rgba(160,200,210,.06)"/>';for(let y=6;y<330;y+=24)g+='<line x1="0" y1="'+y+'" x2="652" y2="'+y+'" stroke="rgba(160,200,210,.06)"/>';
+ const T=trace(0,652,200,1.05,11);
+ sc.innerHTML=FILTERS+g
+  +'<defs><radialGradient id="w" cx=".72" cy=".5" r=".45"><stop offset="0" stop-color="#FF4B1F" stop-opacity=".45"/><stop offset="1" stop-color="#FF4B1F" stop-opacity="0"/></radialGradient></defs><rect width="652" height="330" fill="url(#w)"/>'
+  +'<path d="'+T.a+'" stroke="rgba(180,235,230,.18)" stroke-width="7" fill="none" filter="url(#b6)"/><path d="'+T.a+'" stroke="#EAF7F5" stroke-width="2" fill="none" stroke-linejoin="round"/>'
+  +'<path d="'+T.b+'" stroke="rgba(255,75,31,.6)" stroke-width="9" fill="none" filter="url(#b6)"/><path d="'+T.b+'" stroke="#FF6A43" stroke-width="2.6" fill="none" stroke-linejoin="round"/>'
+  +'<path d="'+T.c+'" stroke="#EAF7F5" stroke-width="2" fill="none"/>'
+  +'<line x1="'+T.flatX+'" y1="80" x2="'+T.flatX+'" y2="270" stroke="rgba(160,200,210,.25)" stroke-dasharray="2 4"/><text x="'+(T.flatX+8)+'" y="246" font-family="Martian Mono" font-size="10" fill="#71848A">NO REAL BUYS</text>'
+  +'<rect x="'+(T.shockX+16)+'" y="70" width="158" height="26" rx="6" fill="rgba(255,75,31,.18)"/><text x="'+(T.shockX+26)+'" y="88" font-family="Martian Mono" font-size="12" fill="#FF8A6A">⚡ SHOCK → BURN</text>';
+ window.DONE=1});
+</script></body></html>
