@@ -35,6 +35,7 @@ async function payerFor(conn, mint, min) {
 
 async function shockTest(s, mint, phaseWanted) {
   const m = await market(s, mint);
+  if (m.notSol) return { ok: null, skipped: `not SOL-paired (${m.notSol.slice(0, 6)}…)` };
   if (m.phase !== phaseWanted) return { ok: null, skipped: `coin is on ${m.phase}` };
   const payer = await payerFor(s.conn, mint.toBase58(), BUDGET + 0.1 * LAMPORTS);
   if (!payer) return { ok: null, skipped: "no funded trader to simulate with" };

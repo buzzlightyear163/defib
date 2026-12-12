@@ -81,6 +81,8 @@ function isRealBuy(t, wallet, counts) {
 // are measured against), and the phase: on the curve or on PumpSwap.
 async function market(s, mint) {
   const bc = await s.pump.fetchBondingCurve(mint);
+  const quoteMint = bc.quoteMint && !bc.quoteMint.equals(PublicKey.default) ? bc.quoteMint : WSOL;
+  if (!quoteMint.equals(WSOL)) return { phase: bc.complete ? "amm" : "curve", notSol: quoteMint.toBase58() };
   if (!bc.complete) {
     const vq = bc.virtualQuoteReserves.toNumber() / LAMPORTS, vt = bc.virtualTokenReserves.toNumber() / 10 ** DECIMALS;
     return { phase: "curve", price: vq / vt, poolSol: vq, creator: bc.creator, bc };

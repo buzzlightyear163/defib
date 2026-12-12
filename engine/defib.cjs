@@ -100,7 +100,9 @@ function publish(state) {
       /* market */
       if (tick % 2 === 1 || !m) {
         try {
-          m = await market(s, mint);
+          const mk = await market(s, mint);
+          if (mk.notSol) throw new Error("DEFIB must be SOL-paired, this mint is quoted in " + mk.notSol);
+          m = mk;
           if (!top || m.price > top) top = m.price;
         } catch (e) { if (tick % 15 === 1) log("market", e.message.slice(0, 80)) }
       }
