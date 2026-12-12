@@ -1,0 +1,71 @@
+{
+ "at": "2026-12-12T17:09:58.369Z",
+ "rpc": "https://api.mainnet-beta.solana.com",
+ "candidates": {
+  "token2022": 72,
+  "onCurve": 19,
+  "graduated": 53
+ },
+ "feed": {
+  "ok": true,
+  "mint": "3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump",
+  "trades": 30,
+  "realBuys": 4,
+  "newestAt": "2026-12-12T17:09:54.000Z"
+ },
+ "curve": {
+  "coin": "HOU",
+  "ok": true,
+  "err": null,
+  "phase": "curve",
+  "mint": "FVuNqGm8f7xh21h7FKKeS2R6BqYLHiSmL5oAq7G6pump",
+  "payer": "3LuGpm8Cdw2NsvhnhwYy5267mhy6YcLYHXLKffNiazER",
+  "budgetSol": 0.05,
+  "spendSol": 0.048543689,
+  "tokensBoughtAndBurned": 160490.206691,
+  "priceSol": 2.956044651347994e-7,
+  "poolSol": 97.547,
+  "units": 80774,
+  "logs": [
+   "Buy",
+   "GetFeesWithQuoteMint",
+   "TransferChecked",
+   "BurnChecked"
+  ]
+ },
+ "pumpswap": {
+  "coin": "BEAT",
+  "ok": true,
+  "err": null,
+  "phase": "amm",
+  "mint": "3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump",
+  "payer": "3yZVBT1EJdoFJUShFmb1B6cJS1K7x5NpZjjEKGwa6NjL",
+  "budgetSol": 0.05,
+  "spendSol": 0.048543689,
+  "tokensBoughtAndBurned": 2244.434937,
+  "priceSol": 0.000021143284534803343,
+  "poolSol": 813.438,
+  "units": 101042,
+  "logs": [
+   "Buy",
+   "GetFeesWithQuoteMint",
+   "TransferChecked",
+   "BurnChecked"
+  ]
+ },
+ "claim": {
+  "ok": true,
+  "err": null,
+  "coin": "HOU",
+  "graduated": false,
+  "creator": "9kCDcXDNFHQsrb3pj2rZGcYgnPtyph8tyGxJQva1pYRL",
+  "waitingSol": 0.019450706,
+  "units": 89940,
+  "logs": [
+   "SweepCreatorFee",
+   "CollectCreatorFee",
+   "CollectCoinCreatorFee"
+  ]
+ },
+ "ok": true
+}
