@@ -10,7 +10,7 @@
 OBS: en död $DEFIB ("Defib", 2MVfV…pump, ~$1,6k, 0 trades) launchades 12 dec ~10:30. Den syns om man söker "defib".
 
 Handle: @DefibEngine · @usedefib · @defibfun · @defibsol
-Domän: defib.fun · usedefib.app · defibengine.com · defib.so · getdefib.app
+Domän: defibengine.fun (köpt och kopplad)
 Visningsnamn: DEFIB
 
 ## Kärnmening
@@ -27,7 +27,7 @@ Creator fees in. One big buy out when the chart goes quiet or drops 5%. Every to
 · live engine monitor
 · shock log with every tx
 ```
-Webbplats: defib.fun (eller defib-olive.vercel.app tills domänen är kopplad). Plats: On call 24/7
+Webbplats: defibengine.fun. Plats: On call 24/7
 
 ## Launch
 Launch-inlägg (236/280) – bifoga brand/launch.png:
@@ -36,7 +36,7 @@ Launch-inlägg (236/280) – bifoga brand/launch.png:
 
 Clear. $DEFIB fires: one big buy paid by its own creator fees, every token burned in the same tx. A 5% drop fires it too. It never sells.
 
-Watch the monitor: [länk]
+Watch the monitor: defibengine.fun
 ```
 Svar 1 (48/280):
 ```text
@@ -50,7 +50,7 @@ What's on the site:
 - Dry run: the rules on a real $0.87M chart
 - Verify: engine wallet, code, rules file
 
-Try it: [länk]
+Try it: defibengine.fun
 ```
 
 ## Efter launch
@@ -60,7 +60,7 @@ CA: 8iWdvYLVABUJzXuePSHkARddAUq82MqAhS1NLwsYjAHW
 
 The engine is on. Fees charge it, dead minutes and 5% dips set it off, and every token it buys is burned on the spot.
 
-Monitor: [länk]
+Monitor: defibengine.fun
 ```
 2. Dag 1–2 – shock-loggen (210/280), bifoga skärmdump av loggen med första chockerna:
 ```text
@@ -68,7 +68,7 @@ Every shock leaves a receipt.
 
 The shock log lists each one: what set it off (flatline or step), SOL in, tokens burned, and the tx where the buy and the burn sit side by side.
 
-Check it: [länk]
+Check it: defibengine.fun
 ```
 3. Dag 2–3 – milstolpe + narrativ (197/280), fyll i eller stryk första raden:
 ```text
