@@ -64,6 +64,10 @@ function publish(state) {
   }
   const wallet = CONFIG.wallet || (kp && kp.publicKey.toBase58());
   state.wallet = wallet || null;
+  // Without a key the run stays short, so a DEFIB_KEY secret added later is picked up
+  // by the next run within about 20 minutes instead of after a full 5 h 40 min run.
+  const runMinutes = kp ? CONFIG.runMinutes : Math.min(CONFIG.runMinutes, 20);
+  state.run.endsAt = iso(started + runMinutes * 60e3);
 
   // rolling hour of trade counts per wallet (bot filter)
   const seen = []; const counts = new Map();
@@ -81,7 +85,7 @@ function publish(state) {
     cursor = f.newest; lastFeedOk = now();
   } catch (e) { log("feed seed failed", e.message) }
 
-  const end = started + CONFIG.runMinutes * 60e3;
+  const end = started + runMinutes * 60e3;
   while (now() < end) {
     const t0 = now(); tick++;
     try {
