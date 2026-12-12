@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEFIB — Only fires when the chart flatlines.</title>
+<meta name="description" content="Creator fees charge it. When real buyers go quiet or the price drops a step, DEFIB fires one buy of $DEFIB and burns every token in the same transaction. It never sells.">
+<meta property="og:title" content="DEFIB — Only fires when the chart flatlines.">
+<meta property="og:description" content="Creator fees charge it. A flatline or a step down fires one buy of $DEFIB, burned in the same transaction. It never sells.">
+<meta property="og:image" content="/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/host-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Host Grotesk";font-weight:400;font-display:swap;src:url(/fonts/host-grotesk-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Host Grotesk";font-weight:500;font-display:swap;src:url(/fonts/host-grotesk-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Host Grotesk";font-weight:600;font-display:swap;src:url(/fonts/host-grotesk-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Host Grotesk";font-weight:700;font-display:swap;src:url(/fonts/host-grotesk-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Host Grotesk";font-weight:800;font-display:swap;src:url(/fonts/host-grotesk-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Saira Condensed";font-weight:500;font-display:swap;src:url(/fonts/saira-condensed-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Saira Condensed";font-weight:600;font-display:swap;src:url(/fonts/saira-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Saira Condensed";font-weight:700;font-display:swap;src:url(/fonts/saira-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Martian Mono";font-weight:400;font-display:swap;src:url(/fonts/martian-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Martian Mono";font-weight:500;font-display:swap;src:url(/fonts/martian-mono-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Martian Mono";font-weight:600;font-display:swap;src:url(/fonts/martian-mono-latin-600-normal.woff2) format("woff2")}
+
+:root{
+  --bg:#EDF0F1; --bg2:#F7F9F9; --ink:#0D1215; --ink2:#3C474D; --mute:#6B767C; --faint:#9AA4A9;
+  --line:rgba(13,18,21,.08); --line2:rgba(13,18,21,.14);
+  --chassis1:#FFFFFF; --chassis2:#E6EAEC;
+  --screen:#090D0F; --screen2:#0F1518;
+  --amber:#FFB21E; --amber2:#FFCF6A; --shock:#FF4B1F; --shock2:#FF7A55; --ok:#2FBF85;
+  --paper:rgba(255,75,31,.075); --paper2:rgba(255,75,31,.045);
+  --hg:"Host Grotesk",system-ui,sans-serif; --sc:"Saira Condensed","Host Grotesk",sans-serif; --mm:"Martian Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--hg);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+:focus-visible{outline:2px solid var(--shock);outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+.paper{position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(var(--paper) 1px,transparent 1px),linear-gradient(90deg,var(--paper) 1px,transparent 1px),linear-gradient(var(--paper2) 1px,transparent 1px),linear-gradient(90deg,var(--paper2) 1px,transparent 1px);
+  background-size:60px 60px,60px 60px,12px 12px,12px 12px}
+.hero-wrap{position:relative;min-height:100vh;display:flex;flex-direction:column}
+.hero-wrap .paper{-webkit-mask-image:radial-gradient(120% 90% at 70% 40%,#000 35%,transparent 80%);mask-image:radial-gradient(120% 90% at 70% 40%,#000 35%,transparent 80%)}
+
+/* header */
+header{position:relative;z-index:5;display:flex;align-items:center;gap:28px;padding:18px clamp(18px,3.2vw,44px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.04em;font-size:21px}
+.brand svg{display:block}
+nav{display:flex;gap:26px;margin-left:18px;font-size:14px;font-weight:500;color:var(--ink2)}
+nav a:hover{color:var(--ink)}
+.soon{font-family:var(--mm);font-size:9px;letter-spacing:.08em;color:var(--faint);margin-left:5px;vertical-align:2px}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:10px}
+.ca{display:flex;align-items:center;gap:8px;font-family:var(--mm);font-size:11px;color:var(--ink2);background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:7px 12px 7px 8px;max-width:330px}
+.ca b{font-weight:600;font-size:9.5px;letter-spacing:.1em;background:var(--ink);color:#fff;border-radius:999px;padding:3px 7px;flex:none}
+.ca span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.ca:hover{border-color:var(--line2)}
+.btn{display:inline-flex;align-items:center;gap:9px;border-radius:999px;font-weight:600;font-size:14.5px;padding:12px 20px;border:1px solid transparent;transition:transform .15s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px)}
+.btn-ink{background:var(--ink);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.2) inset,0 8px 22px -10px rgba(13,18,21,.6)}
+.btn-ghost{background:rgba(255,255,255,.7);border-color:var(--line);color:var(--ink)}
+.btn-sm{padding:9px 15px;font-size:13.5px}
+.xbtn{width:36px;height:36px;border-radius:999px;display:grid;place-items:center;border:1px solid var(--line);background:var(--bg2);flex:none}
+
+/* hero */
+.hero{position:relative;z-index:2;flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"copy device" "keys device";column-gap:clamp(28px,4vw,64px);align-content:center;align-items:center;padding:clamp(10px,2vh,30px) clamp(18px,3.2vw,44px) clamp(28px,5vh,56px)}
+.copy{grid-area:copy;align-self:end}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-family:var(--mm);font-size:11px;letter-spacing:.06em;color:var(--ink2);background:rgba(255,255,255,.75);border:1px solid var(--line);border-radius:999px;padding:7px 13px 7px 10px;margin-bottom:26px}
+.eyebrow i{width:7px;height:7px;border-radius:9px;background:var(--shock);box-shadow:0 0 0 3px rgba(255,75,31,.16);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,75,31,0)}}
+h1{font-weight:800;font-size:clamp(46px,5.3vw,84px);line-height:.95;letter-spacing:-.045em}
+h1 .flat{position:relative;white-space:nowrap}
+h1 .flat svg{position:absolute;left:0;bottom:-.06em;width:calc(100% + .2em);height:.34em;overflow:visible}
+.lede{margin-top:26px;font-size:clamp(16px,1.25vw,18.5px);line-height:1.55;color:var(--ink2);max-width:33em}
+.lede b{color:var(--ink);font-weight:600}
+.ctas{display:flex;gap:10px;margin-top:30px;flex-wrap:wrap}
+.keys{grid-area:keys;align-self:start;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:34px;max-width:560px}
+.key{background:linear-gradient(180deg,#fff,#F1F4F5);border:1px solid rgba(13,18,21,.07);border-radius:16px;padding:13px 14px 14px;box-shadow:0 1px 0 #fff inset,0 10px 24px -18px rgba(13,18,21,.45)}
+.key .n{font-family:var(--mm);font-size:10px;letter-spacing:.1em;color:var(--faint);display:flex;justify-content:space-between;align-items:center}
+.key .n .led{width:7px;height:7px;border-radius:9px;background:#CDD3D6}
+.key.k1 .led{background:#fff;box-shadow:0 0 0 1px #c9cfd2,0 0 8px rgba(160,200,210,.9)}
+.key.k2 .led{background:var(--amber);box-shadow:0 0 8px rgba(255,178,30,.8)}
+.key.k3 .led{background:var(--shock);box-shadow:0 0 8px rgba(255,75,31,.8)}
+.key .t{margin-top:9px;font-family:var(--sc);font-weight:700;font-size:19px;letter-spacing:.02em;text-transform:uppercase}
+.key .d{margin-top:2px;font-size:13px;color:var(--mute);line-height:1.35}
+
+/* device */
+.device{grid-area:device;position:relative;border-radius:30px;padding:14px;background:linear-gradient(160deg,var(--chassis1) 0%,#F3F5F6 45%,var(--chassis2) 100%);
+  box-shadow:0 1px 0 #fff inset,0 -1px 0 rgba(13,18,21,.06) inset,0 0 0 1px rgba(13,18,21,.06),0 50px 90px -40px rgba(13,18,21,.45),0 20px 40px -26px rgba(13,18,21,.3)}
+.device.jolt{animation:jolt .32s}
+@keyframes jolt{20%{transform:translate(2px,-1px)}40%{transform:translate(-2px,1px)}60%{transform:translate(1px,0)}80%{transform:translate(-1px,0)}}
+.dev-top{display:flex;align-items:center;gap:10px;padding:2px 8px 12px;font-family:var(--mm);font-size:10px;letter-spacing:.12em;color:var(--faint);text-transform:uppercase}
+.dev-top .pwr{width:8px;height:8px;border-radius:9px;background:#3BE0A0;box-shadow:0 0 6px rgba(59,224,160,.9)}
+.dev-top .pwr.off{background:#C5CCCF;box-shadow:none}
+.dev-top .sn{margin-left:auto}
+.screen{position:relative;border-radius:20px;background:radial-gradient(120% 140% at 50% 0%,var(--screen2),var(--screen) 70%);overflow:hidden;
+  box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 0 5px #20282C,0 0 0 6px rgba(255,255,255,.7),inset 0 2px 18px rgba(0,0,0,.7)}
+.screen::after{content:"";position:absolute;inset:0;border-radius:20px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.07),transparent 32%)}
+.s-head{position:relative;z-index:2;display:flex;align-items:stretch;gap:10px;padding:14px 16px 0}
+.status{display:flex;align-items:center;gap:10px;padding:0 14px;height:44px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);font-family:var(--sc);font-weight:700;font-size:21px;letter-spacing:.09em;color:#DDE8EA;min-width:196px}
+.status i{width:9px;height:9px;border-radius:9px;background:#DDE8EA;box-shadow:0 0 10px rgba(221,232,234,.9);flex:none}
+.status small{font-family:var(--mm);font-weight:500;font-size:9px;letter-spacing:.1em;color:#7E9096;margin-left:auto;white-space:nowrap}
+.status.charging{color:var(--amber)} .status.charging i{background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.status.clear,.status.firing{color:#fff;background:var(--shock);border-color:var(--shock)} .status.clear i,.status.firing i{background:#fff}
+.status.clear small,.status.firing small{color:rgba(255,255,255,.85)}
+.status.idle{color:#7E9096} .status.idle i{background:#56666C;box-shadow:none}
+.vit{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 14px;height:44px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+.vit .l{display:flex;justify-content:space-between;font-family:var(--mm);font-size:8.5px;letter-spacing:.12em;color:#71848A;text-transform:uppercase}
+.vit .v{display:flex;align-items:baseline;gap:6px;font-family:var(--sc);font-weight:600;font-size:22px;color:#E8F2F2;line-height:1}
+.vit .v small{font-size:13px;color:#6E8187;font-weight:500}
+.vit .v .mo{display:none;margin-left:auto}
+.vit .bar{height:3px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:5px;overflow:hidden}
+.vit .bar b{display:block;height:100%;width:0;background:#DDE8EA;border-radius:3px;transition:width .25s linear}
+.vit.hot .v{color:var(--shock2)} .vit.hot .bar b{background:var(--shock)}
+.ecg{position:relative;height:clamp(210px,28vh,270px)}
+.ecg canvas{position:absolute;inset:0;width:100%;height:100%}
+.clearbig{position:absolute;inset:0;display:grid;place-items:center;z-index:3;pointer-events:none;opacity:0}
+.clearbig span{font-family:var(--sc);font-weight:700;font-size:clamp(64px,8vw,120px);letter-spacing:.14em;color:#fff;text-shadow:0 0 40px rgba(255,75,31,.95),0 0 4px #fff}
+.screen.flash .clearbig{opacity:1;animation:cl .7s steps(2,end) 1}
+@keyframes cl{0%,49%{opacity:1}50%,100%{opacity:.25}}
+.screen .wash{position:absolute;inset:0;background:radial-gradient(80% 90% at 50% 50%,rgba(255,75,31,.55),rgba(255,75,31,0) 70%);opacity:0;z-index:2;pointer-events:none;transition:opacity .5s}
+.screen.flash .wash{opacity:1;transition:none}
+.s-foot{position:relative;z-index:2;display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;border-top:1px solid rgba(255,255,255,.06)}
+.cell{padding:11px 16px 13px;border-right:1px solid rgba(255,255,255,.06)}
+.cell:last-child{border-right:0}
+.cell .l{font-family:var(--mm);font-size:8.5px;letter-spacing:.12em;color:#71848A;text-transform:uppercase}
+.cell .v{margin-top:4px;font-family:var(--sc);font-weight:600;font-size:26px;color:#E8F2F2;line-height:1;white-space:nowrap}
+.cell .v small{font-size:14px;color:#6E8187;font-weight:500;margin-left:3px}
+.cell.amber .v{color:var(--amber)}
+.mode-tag{position:absolute;right:14px;bottom:76px;z-index:2;font-family:var(--mm);font-size:8.5px;letter-spacing:.14em;color:#55676C;text-transform:uppercase}
+.mode-tag b{color:#8FA3A8;font-weight:500}
+.ctrl{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;padding:16px 8px 6px}
+.cap .l{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mm);font-size:10px;letter-spacing:.1em;color:var(--mute);text-transform:uppercase}
+.cap .l b{font-family:var(--sc);font-weight:700;font-size:17px;letter-spacing:.03em;color:var(--ink);text-transform:none}
+.cells{position:relative;display:grid;grid-template-columns:repeat(24,1fr);gap:3px;margin-top:8px;padding:5px;border-radius:11px;background:#DCE1E3;box-shadow:inset 0 1px 3px rgba(13,18,21,.18),0 1px 0 #fff}
+.cells i{height:20px;border-radius:3px;background:#C9D0D3;transition:background .2s,box-shadow .2s}
+.cells i.on{background:linear-gradient(180deg,var(--amber2),var(--amber));box-shadow:0 0 8px rgba(255,178,30,.55)}
+.cells i.full{background:linear-gradient(180deg,#FF8E6E,var(--shock));box-shadow:0 0 10px rgba(255,75,31,.6)}
+.cells .arm{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);border-radius:2px;transition:left .4s}
+.cells .arm::after{content:"ARM";position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-family:var(--mm);font-size:8px;letter-spacing:.1em;color:var(--ink2)}
+.cap .s{margin-top:7px;font-size:12px;color:var(--mute)}
+.btns{display:flex;gap:12px;align-items:flex-end}
+.hb{display:flex;flex-direction:column;align-items:center;gap:7px;font-family:var(--mm);font-size:8.5px;letter-spacing:.12em;color:var(--mute)}
+.hb .k{position:relative;width:52px;height:52px;border-radius:50%;background:linear-gradient(180deg,#FAFBFB,#DFE4E6);box-shadow:0 1px 0 #fff inset,0 -2px 4px rgba(13,18,21,.1) inset,0 0 0 1px rgba(13,18,21,.1),0 6px 12px -6px rgba(13,18,21,.5);display:grid;place-items:center;font-family:var(--sc);font-weight:700;font-size:20px;color:var(--ink2)}
+.hb .k::before{content:"";position:absolute;top:-9px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:9px;background:#C5CCCF}
+.hb.on1 .k::before{background:#fff;box-shadow:0 0 0 1px #c3cacd,0 0 8px rgba(120,190,210,1)}
+.hb.on2 .k::before{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.hb.on3 .k::before{background:var(--shock);box-shadow:0 0 10px var(--shock)}
+.hb.big .k{width:66px;height:66px;background:radial-gradient(circle at 50% 35%,#FF8A66,var(--shock) 60%,#D9330E);color:#fff;font-size:15px;letter-spacing:.06em;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 -3px 6px rgba(0,0,0,.18) inset,0 0 0 4px #E9EDEE,0 0 0 5px rgba(13,18,21,.1),0 10px 20px -8px rgba(217,51,14,.7)}
+.hb.big.pressed .k{transform:translateY(2px) scale(.97)}
+.lastline{display:flex;align-items:center;gap:10px;margin:12px 8px 2px;padding:10px 12px;border-radius:12px;background:rgba(13,18,21,.035);font-size:13px;color:var(--ink2);overflow:hidden;white-space:nowrap}
+.lastline .bolt{width:20px;height:20px;border-radius:6px;background:var(--shock);display:grid;place-items:center;flex:none}
+.lastline b{color:var(--ink);font-weight:600}
+.lastline .mono{font-family:var(--mm);font-size:11px;color:var(--mute)}
+.lastline a{margin-left:auto;font-family:var(--mm);font-size:11px;color:var(--ink);border-bottom:1px solid rgba(13,18,21,.25);flex:none}
+.lastline #lastTxt{overflow:hidden;text-overflow:ellipsis}
+
+/* sections */
+section.band{position:relative;padding:clamp(64px,9vw,120px) clamp(18px,3.2vw,44px)}
+.wrap{max-width:1240px;margin:0 auto;position:relative;z-index:1}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:36px}
+.sec-head h2{font-weight:800;font-size:clamp(34px,4vw,54px);line-height:1;letter-spacing:-.04em;max-width:16em}
+.sec-head p{font-size:16.5px;line-height:1.55;color:var(--ink2);max-width:34em}
+.tag{display:inline-flex;align-items:center;gap:7px;font-family:var(--mm);font-size:10px;letter-spacing:.08em;color:var(--ink2);background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+.tag i{width:6px;height:6px;border-radius:9px;background:var(--faint)}
+.tag.live i{background:var(--ok);box-shadow:0 0 0 3px rgba(47,191,133,.18)}
+.tag.dry i{background:var(--amber)}
+.tag.soon i{background:var(--faint)}
+
+/* shock log: a printout strip */
+#log{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.totals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:22px}
+.tot{background:#fff;padding:18px 20px}
+.tot .l{font-family:var(--mm);font-size:9.5px;letter-spacing:.1em;color:var(--mute);text-transform:uppercase}
+.tot .v{margin-top:8px;font-family:var(--sc);font-weight:700;font-size:clamp(28px,3vw,40px);line-height:1;letter-spacing:.01em}
+.tot .v small{font-size:.5em;color:var(--mute);font-weight:600;margin-left:4px}
+.tot.hot .v{color:var(--shock)}
+.strip{position:relative;border-radius:18px;background:#FFFDFC;border:1px solid rgba(255,75,31,.16);overflow:hidden;box-shadow:0 30px 60px -40px rgba(13,18,21,.35)}
+.strip .paper{position:absolute;inset:0;opacity:.9}
+.strip-scroll{position:relative;overflow-x:auto}
+table.log{width:100%;border-collapse:collapse;font-size:14px;min-width:720px}
+table.log th{text-align:left;font-family:var(--mm);font-weight:500;font-size:9.5px;letter-spacing:.1em;color:var(--mute);text-transform:uppercase;padding:14px 18px;border-bottom:1px solid rgba(255,75,31,.18);background:rgba(255,253,252,.85)}
+table.log td{padding:13px 18px;border-bottom:1px solid rgba(13,18,21,.06);background:rgba(255,253,252,.7);white-space:nowrap}
+table.log tr:last-child td{border-bottom:0}
+table.log td.n{font-family:var(--sc);font-weight:700;font-size:18px;color:var(--faint)}
+table.log td.num{font-family:var(--sc);font-weight:600;font-size:18px}
+table.log td.mono{font-family:var(--mm);font-size:11.5px;color:var(--ink2)}
+.why{display:inline-flex;align-items:center;gap:7px;font-family:var(--sc);font-weight:700;font-size:14px;letter-spacing:.08em;padding:4px 9px;border-radius:7px}
+.why.t-flatline{background:#0D1215;color:#EAF7F5}
+.why.t-step{background:rgba(255,75,31,.12);color:#C8340F}
+.why.dry{opacity:.75}
+.txl{font-family:var(--mm);font-size:11.5px;border-bottom:1px solid rgba(13,18,21,.25)}
+td.empty{padding:18px;font-size:14.5px;color:var(--ink2);background:rgba(255,253,252,.9);border-bottom:1px solid rgba(255,75,31,.14);white-space:normal}
+td.empty div{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.why{line-height:1;vertical-align:middle}
+table.log td{vertical-align:middle}
+.log-note{margin-top:14px;font-size:13px;color:var(--mute)}
+
+/* how */
+#how{overflow:hidden}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.step{position:relative;background:linear-gradient(180deg,#fff,#F3F5F6);border:1px solid rgba(13,18,21,.07);border-radius:24px;padding:22px;box-shadow:0 1px 0 #fff inset,0 24px 50px -36px rgba(13,18,21,.5)}
+.step .top{display:flex;align-items:center;justify-content:space-between}
+.step .no{font-family:var(--sc);font-weight:700;font-size:15px;letter-spacing:.1em;color:var(--ink2)}
+.step .led{width:9px;height:9px;border-radius:9px}
+.step h3{margin-top:14px;font-family:var(--sc);font-weight:700;font-size:34px;letter-spacing:.02em;text-transform:uppercase;line-height:1}
+.step p{margin-top:10px;font-size:15px;line-height:1.55;color:var(--ink2)}
+.step .fig{margin-top:18px;height:96px;border-radius:14px;background:var(--screen);position:relative;overflow:hidden;box-shadow:inset 0 2px 12px rgba(0,0,0,.6)}
+.step .fig svg{position:absolute;inset:0;width:100%;height:100%}
+.onetx{margin-top:16px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:24px}
+.card h3{font-weight:800;font-size:24px;letter-spacing:-.03em;line-height:1.1}
+.card p{margin-top:10px;font-size:15px;line-height:1.55;color:var(--ink2)}
+.tx{margin-top:18px;border-radius:16px;background:var(--screen);padding:14px;display:grid;gap:8px}
+.ix{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);font-family:var(--mm);font-size:12px;color:#CFDDE0}
+.ix .k{font-family:var(--sc);font-weight:700;font-size:15px;letter-spacing:.08em;width:62px;color:#7E9096}
+.ix.buy .k{color:var(--amber)} .ix.burn .k{color:var(--shock2)}
+.ix em{margin-left:auto;font-style:normal;color:#6E8187;font-size:11px}
+.rules{width:100%;border-collapse:collapse;margin-top:14px;font-size:14.5px}
+.rules td{padding:11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.rules td:first-child{color:var(--mute);width:46%;padding-right:14px}
+.rules td:last-child{font-weight:600}
+.rules tr:last-child td{border-bottom:0}
+
+/* dry run */
+#dryrun{background:var(--ink);color:#EAF2F3}
+#dryrun .sec-head p{color:#9FB0B5}
+#dryrun .tag{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);color:#B6C6CA}
+.dr-panel{border-radius:24px;background:radial-gradient(120% 140% at 50% 0%,#121A1D,#090D0F 70%);border:1px solid rgba(255,255,255,.07);padding:18px 18px 10px;box-shadow:0 0 0 6px rgba(255,255,255,.03)}
+.dr-chart{position:relative;height:clamp(240px,32vw,360px)}
+.dr-chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dr-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.07);border-radius:16px;overflow:hidden;margin-top:16px}
+.dr-stats div{background:#0C1215;padding:16px 18px}
+.dr-stats .l{font-family:var(--mm);font-size:9px;letter-spacing:.1em;color:#71848A;text-transform:uppercase}
+.dr-stats .v{margin-top:6px;font-family:var(--sc);font-weight:700;font-size:30px;line-height:1;color:#EAF7F5}
+.dr-stats .v small{font-size:.5em;color:#71848A;margin-left:4px}
+.dr-stats .hot .v{color:var(--shock2)}
+.cmp{margin-top:28px;display:grid;gap:8px}
+.cmp-row{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr) 90px 90px;gap:14px;align-items:center;font-size:14px;color:#C4D2D5}
+.cmp-row .bar{height:26px;border-radius:7px;background:rgba(255,255,255,.05);overflow:hidden;display:flex}
+.cmp-row .bar b{display:block;height:100%}
+.cmp-row .bar .f{background:#EAF7F5}
+.cmp-row .bar .s{background:var(--shock)}
+.cmp-row .num{font-family:var(--sc);font-weight:600;font-size:17px;color:#EAF7F5;text-align:right}
+.cmp-row.pick{color:#fff}
+.cmp-row.pick .rule::after{content:"used";margin-left:8px;font-family:var(--mm);font-size:9px;letter-spacing:.1em;color:var(--ink);background:var(--amber);border-radius:5px;padding:2px 6px;vertical-align:2px}
+.cmp-head{font-family:var(--mm);font-size:9px;letter-spacing:.1em;color:#71848A;text-transform:uppercase}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-family:var(--mm);font-size:10px;color:#8FA3A8}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.dr-note{margin-top:16px;font-size:13px;color:#8FA3A8;line-height:1.5}
+
+/* vs */
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.vs .card{padding:26px}
+.vs .card.us{background:var(--ink);color:#EAF2F3;border-color:var(--ink)}
+.vs .card.us p,.vs .card.us li{color:#B9C8CC}
+.vs ul{list-style:none;margin-top:16px;display:grid;gap:10px}
+.vs li{display:flex;gap:10px;font-size:15px;line-height:1.45;color:var(--ink2)}
+.vs li::before{content:"";flex:none;width:8px;height:8px;border-radius:9px;margin-top:7px;background:var(--faint)}
+.vs .card.us li::before{background:var(--shock)}
+.mini{margin-top:18px;height:70px;border-radius:12px;background:var(--bg);position:relative;overflow:hidden}
+.vs .card.us .mini{background:#090D0F}
+.mini svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* verify */
+.ver{display:grid;gap:10px}
+.ver-row{display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px 18px}
+.ver-row .l{font-family:var(--mm);font-size:10px;letter-spacing:.1em;color:var(--mute);text-transform:uppercase}
+.ver-row .v{font-family:var(--mm);font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ver-row .v.plain{font-family:var(--hg);font-size:15px;white-space:normal}
+.ver-row .a{display:flex;gap:8px}
+.chip{font-family:var(--mm);font-size:11px;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);white-space:nowrap}
+.chip:hover{border-color:var(--line2)}
+
+/* use + faq */
+.use{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.use .card.big{padding:30px;background:linear-gradient(160deg,#fff,#EEF1F2)}
+.use .card.big h3{font-size:clamp(28px,3vw,38px)}
+.use ol{list-style:none;counter-reset:u;display:grid;gap:12px;margin-top:20px}
+.use ol li{counter-increment:u;display:flex;gap:12px;font-size:15px;line-height:1.45;color:var(--ink2)}
+.use ol li::before{content:counter(u);flex:none;width:26px;height:26px;border-radius:9px;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:var(--sc);font-weight:700;font-size:15px}
+.board{border-radius:24px;background:var(--screen);padding:18px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+.board .row{display:grid;grid-template-columns:28px 1fr 70px 60px;gap:10px;align-items:center;padding:12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.12);font-family:var(--mm);font-size:11px;color:#55676C}
+.board .row i{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.06)}
+.board .cap{font-family:var(--mm);font-size:10px;letter-spacing:.1em;color:#71848A;text-transform:uppercase;text-align:center;margin-top:4px}
+.faq{display:grid;gap:10px;max-width:880px}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:16px;padding:0 20px}
+.faq summary{list-style:none;cursor:pointer;padding:18px 0;font-weight:600;font-size:16.5px;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:var(--sc);font-size:24px;line-height:.8;color:var(--mute)}
+.faq details[open] summary::after{content:"−"}
+.faq details p{padding:0 0 18px;font-size:15px;line-height:1.6;color:var(--ink2);max-width:46em}
+
+footer{background:var(--ink);color:#9FB0B5;padding:56px clamp(18px,3.2vw,44px) 40px}
+footer .wrap{display:grid;gap:28px}
+.foot-top{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-end}
+.foot-word{font-weight:800;font-size:clamp(64px,12vw,170px);letter-spacing:-.06em;line-height:.8;color:#EAF2F3}
+.foot-links{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:#D5E0E2}
+.foot-bot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12.5px;border-top:1px solid rgba(255,255,255,.08);padding-top:20px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;font-size:13px;padding:10px 16px;border-radius:999px;opacity:0;transition:.25s;z-index:50;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+
+@media (max-width:1060px){
+  .hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "device" "keys";row-gap:28px}
+  .keys{margin-top:0}
+  nav{display:none}
+  .steps,.onetx,.vs,.use{grid-template-columns:minmax(0,1fr)}
+  .totals,.dr-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cmp-row{grid-template-columns:minmax(0,1fr) 60px 60px}
+  .cmp-row .bar{grid-column:1/-1;order:3}
+}
+@media (max-width:640px){
+  header{gap:10px;padding:14px 16px}
+  .ca.hdr{display:none}
+  .hero{padding:6px 14px 36px;row-gap:24px}
+  .eyebrow{margin-bottom:16px;font-size:10px}
+  .eyebrow .long,.lede .long{display:none}
+  h1{font-size:46px}
+  .lede{font-size:16px;margin-top:16px}
+  .ctas{margin-top:22px}
+  .ctas .btn{flex:1;justify-content:center;padding:12px 14px}
+  .keys{gap:7px}
+  .key{padding:10px 10px 11px;border-radius:14px}
+  .key .t{font-size:16px}
+  .key .d{font-size:11.5px}
+  .device{border-radius:24px;padding:9px}
+  .dev-top{padding:2px 6px 9px;font-size:8.5px}
+  .dev-top .sn,.vit .l span:last-child{display:none}
+  .s-head{flex-wrap:wrap;padding:10px 10px 0;gap:7px}
+  .status{min-width:0;flex:1 1 100%;height:40px;font-size:19px}
+  .vit{height:46px;padding:0 10px}
+  .vit .v .mo{display:inline}
+  .ecg{height:190px}
+  .s-foot{grid-template-columns:1fr 1fr}
+  .cell{padding:9px 11px 10px;border-bottom:1px solid rgba(255,255,255,.06)}
+  .cell:nth-child(2){border-right:0}
+  .cell .v{font-size:22px}
+  .mode-tag{bottom:122px}
+  .ctrl{grid-template-columns:1fr;gap:18px}
+  .btns{justify-content:space-between}
+  .cells{grid-template-columns:repeat(16,1fr)}
+  .lastline .mono{display:none}
+  .totals,.dr-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .totals .tot:last-child,.dr-stats div:last-child{grid-column:1/-1}
+  .ver-row{grid-template-columns:minmax(0,1fr);gap:8px}
+  .step h3{font-size:30px}
+}
+</style>
+</head>
+<body>
+<div class="hero-wrap">
+  <div class="paper"></div>
+  <header>
+    <a class="brand" href="#">
+      <svg width="30" height="22" viewBox="0 0 30 22" fill="none" aria-hidden="true"><path d="M1 13.5h7.2l2.2-4.2 3.1 11.2L18.4 1.5l2.6 12h8" stroke="#0D1215" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.4 1.5l2.6 12" stroke="#FF4B1F" stroke-width="2.6" stroke-linecap="round"/></svg>
+      DEFIB
+    </a>
+    <nav>
+      <a href="#log">Shock log</a><a href="#how">How it fires</a><a href="#dryrun">Dry run</a><a href="#verify">Verify</a><a href="#use">Use DEFIB<span class="soon">SOON</span></a>
+    </nav>
+    <div class="hdr-r">
+      <button class="ca hdr" id="caHdr" type="button"><b>CA</b><span id="caHdrTxt">posted at launch</span></button>
+      <a class="xbtn" id="xLink" href="#" aria-label="DEFIB on X" hidden><svg width="14" height="14" viewBox="0 0 24 24"><path fill="#0D1215" d="M18.9 1.2h3.7l-8 9.2L24 22.8h-7.4l-5.8-7.6-6.6 7.6H.5l8.6-9.8L0 1.2h7.6l5.2 6.9zm-1.3 19.4h2L6.5 3.3H4.3z"/></svg></a>
+      <a class="btn btn-ink btn-sm" id="buyBtn" href="#dryrun">See the dry run</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="copy">
+      <span class="eyebrow"><i></i>A defibrillator for its own chart<span class="long"> · pump.fun</span></span>
+      <h1>Only fires when the chart <span class="flat">flatlines.<svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26 H222 L234 26 L242 4 L252 38 L260 26 H300" stroke="#FF4B1F" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></span></h1>
+      <p class="lede"><span class="long">Every $DEFIB trade pays creator fees into a public engine wallet. </span><b>Fees are the charge.</b> When real buyers go quiet, or price slips a step, DEFIB fires one shock: a big buy of $DEFIB. <b>Every token it buys is burned in the same transaction. It never sells.</b></p>
+      <div class="ctas">
+        <a class="btn btn-ink" href="#log">Watch the shocks <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v11m0 0l-4.5-4.5M8 13l4.5-4.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="btn btn-ghost" href="#how">How it fires</a>
+      </div>
+    </div>
+    <div class="keys">
+      <div class="key k1"><div class="n">FLATLINE<span class="led"></span></div><div class="t" id="kFlat">30 s</div><div class="d">without a real buy</div></div>
+      <div class="key k2"><div class="n">STEP<span class="led"></span></div><div class="t" id="kStep">−5%</div><div class="d">from the last top</div></div>
+      <div class="key k3"><div class="n">BURN<span class="led"></span></div><div class="t">100%</div><div class="d">burned. Never sells.</div></div>
+    </div>
+
+    <div class="device" id="device">
+      <div class="dev-top"><span class="pwr" id="pwr"></span><span id="devName">DEFIB-1 · Engine monitor</span><span class="sn">Creator fees → shock → burn</span></div>
+      <div class="screen" id="screen">
+        <div class="s-head">
+          <div class="status idle" id="status"><i></i><span id="statusTxt">STANDBY</span><small id="statusSub"></small></div>
+          <div class="vit" id="vQuiet"><div class="l"><span>Quiet</span><span id="qLbl">fires at 30 s</span></div><div class="v"><span id="quiet">0</span><small>s</small><small class="mo" id="qMo">/ 30 s</small></div><div class="bar"><b id="quietBar"></b></div></div>
+          <div class="vit" id="vStep"><div class="l"><span>From top</span><span id="sLbl">fires at −5%</span></div><div class="v"><span id="step">−0.0</span><small>%</small><small class="mo" id="sMo">/ −5%</small></div><div class="bar"><b id="stepBar"></b></div></div>
+        </div>
+        <div class="ecg"><canvas id="ecg" aria-label="Live trade trace"></canvas><div class="wash"></div><div class="clearbig"><span>CLEAR</span></div></div>
+        <div class="mode-tag" id="modeTag"></div>
+        <div class="s-foot">
+          <div class="cell amber"><div class="l">Charge waiting</div><div class="v" id="chg">0.00<small>SOL</small></div></div>
+          <div class="cell"><div class="l">Shocks</div><div class="v" id="shk">0</div></div>
+          <div class="cell"><div class="l">Bought</div><div class="v" id="bgt">0.00<small>SOL</small></div></div>
+          <div class="cell"><div class="l">Burned</div><div class="v" id="brn">0<small>DEFIB</small></div></div>
+        </div>
+      </div>
+      <div class="ctrl">
+        <div class="cap">
+          <div class="l"><span>Charge</span><b id="capTxt">0.00 / 0.10 SOL</b></div>
+          <div class="cells" id="cells"><span class="arm" id="arm"></span></div>
+          <div class="s" id="capNote">Arms at 0.3% of the pool's SOL. Fires on a flatline or a step.</div>
+        </div>
+        <div class="btns">
+          <div class="hb" id="b1"><span class="k">1</span>SENSE</div>
+          <div class="hb" id="b2"><span class="k">2</span>CHARGE</div>
+          <div class="hb big" id="b3"><span class="k">SHOCK</span>3</div>
+        </div>
+      </div>
+      <div class="lastline">
+        <span class="bolt"><svg width="11" height="12" viewBox="0 0 11 12" aria-hidden="true"><path d="M6.5 0L0 7h4l-1 5 7-7.5H6z" fill="#fff"/></svg></span>
+        <span id="lastTxt">No shocks yet</span><span class="mono" id="lastAgo"></span><a href="#log" id="lastTx">log ↓</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="band" id="log">
+  <div class="paper" style="opacity:.5"></div>
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Every shock, on the record.</h2>
+      <p>Each row is one transaction: the buy and the burn of the same tokens, side by side on Solscan. <span id="logState" class="tag dry"><i></i>Starts at launch</span></p>
+    </div>
+    <div class="totals" id="totals"></div>
+    <div class="strip">
+      <div class="paper"></div>
+      <div class="strip-scroll">
+        <table class="log">
+          <thead><tr><th>#</th><th>Time</th><th>Trigger</th><th>Bought</th><th>Burned</th><th>Price move</th><th>Transaction</th></tr></thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <p class="log-note" id="logNote"></p>
+  </div>
+</section>
+
+<section class="band" id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Sense. Charge. Shock.</h2>
+      <p>Three steps, the same three lights as on the monitor. Every number below is in the engine's config file on GitHub, and the site reads it from there.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="top"><span class="no">1 · SENSE</span><span class="led" style="background:#fff;box-shadow:0 0 0 1px #c9cfd2,0 0 8px rgba(160,200,210,.9)"></span></div>
+        <h3>Reads every trade</h3>
+        <p>Only real buys count as a pulse: at least <b id="hMin">0.1</b> SOL, not MEV, not a bundle, not a bot trading <b id="hBot">30</b>+ times an hour, not the engine itself. Sells never count.</p>
+        <div class="fig"><svg viewBox="0 0 300 96" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 H40 l6-4 6 4 h10 l4 -40 5 52 4-12 h30 l4-8 4 8 h20 l3-6 3 6 H186 l4 -44 5 56 4-12 h40 l3 -5 3 5 H300" stroke="#EAF7F5" stroke-width="2" fill="none" stroke-linejoin="round"/><g font-family="Martian Mono" font-size="8" fill="#71848A"><text x="56" y="12">REAL BUY</text><text x="96" y="80">bot · skip</text><text x="180" y="12">REAL BUY</text></g></svg></div>
+      </div>
+      <div class="step">
+        <div class="top"><span class="no">2 · CHARGE</span><span class="led" style="background:var(--amber);box-shadow:0 0 8px var(--amber)"></span></div>
+        <h3>Fees fill it up</h3>
+        <p>$DEFIB's creator fees are claimed into the engine wallet. It arms at <b id="hArm">0.3%</b> of the pool's SOL, so every shock moves the chart enough to see. Biggest shock: <b id="hCap">1.5%</b> of the pool.</p>
+        <div class="fig"><svg viewBox="0 0 300 96" preserveAspectRatio="none" aria-hidden="true"><rect x="20" y="34" width="260" height="28" rx="6" fill="#1A2326"/><g fill="#FFB21E"><rect x="25" y="39" width="14" height="18" rx="2"/><rect x="42" y="39" width="14" height="18" rx="2"/><rect x="59" y="39" width="14" height="18" rx="2"/><rect x="76" y="39" width="14" height="18" rx="2"/><rect x="93" y="39" width="14" height="18" rx="2"/><rect x="110" y="39" width="14" height="18" rx="2"/><rect x="127" y="39" width="14" height="18" rx="2"/></g><g fill="#2A3438"><rect x="144" y="39" width="14" height="18" rx="2"/><rect x="161" y="39" width="14" height="18" rx="2"/><rect x="178" y="39" width="14" height="18" rx="2"/><rect x="195" y="39" width="14" height="18" rx="2"/><rect x="212" y="39" width="14" height="18" rx="2"/><rect x="229" y="39" width="14" height="18" rx="2"/><rect x="246" y="39" width="14" height="18" rx="2"/><rect x="263" y="39" width="12" height="18" rx="2"/></g><rect x="186" y="28" width="2" height="40" fill="#EAF7F5"/><text x="178" y="22" font-family="Martian Mono" font-size="8" fill="#EAF7F5">ARM</text><text x="20" y="84" font-family="Martian Mono" font-size="8" fill="#71848A">CREATOR FEES → ENGINE WALLET</text></svg></div>
+      </div>
+      <div class="step">
+        <div class="top"><span class="no">3 · SHOCK</span><span class="led" style="background:var(--shock);box-shadow:0 0 8px var(--shock)"></span></div>
+        <h3>Fires, then burns</h3>
+        <p>Armed and either <b id="hFlat">30 s</b> with no real buy, or price <b id="hStep">5%</b> under its top since the last shock: one buy of $DEFIB, burned in the same transaction. Then a <b id="hCool">60 s</b> pause.</p>
+        <div class="fig"><svg viewBox="0 0 300 96" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62 H150" stroke="#EAF7F5" stroke-width="2" fill="none"/><path d="M150 62 l6 -56 6 0 6 74 6 -30 6 18 6 -8 6 4 H300" stroke="#FF6A43" stroke-width="2.4" fill="none" stroke-linejoin="round"/><text x="10" y="52" font-family="Martian Mono" font-size="8" fill="#71848A">30 s FLAT</text><text x="176" y="16" font-family="Martian Mono" font-size="8" fill="#FF8A6A">SHOCK → BURN</text></svg></div>
+      </div>
+    </div>
+    <div class="onetx">
+      <div class="card">
+        <span class="tag"><i style="background:var(--shock)"></i>One transaction</span>
+        <h3 style="margin-top:14px">Buy N. Burn N. Nothing left over.</h3>
+        <p>The engine buys an exact number of tokens, so it knows N before the transaction is signed, and burns exactly N right after the buy, inside the same transaction. It works on the pump.fun curve and on PumpSwap after migration. The engine has no sell instruction at all.</p>
+        <div class="tx">
+          <div class="ix"><span class="k">FEES</span>claim creator fees → engine wallet<em>every 2 min</em></div>
+          <div class="ix buy"><span class="k">BUY</span>buy exactly N $DEFIB with the charge<em>tx 1 · ix 1</em></div>
+          <div class="ix burn"><span class="k">BURN</span>burn exactly N $DEFIB (Token-2022)<em>tx 1 · ix 2</em></div>
+        </div>
+      </div>
+      <div class="card">
+        <span class="tag"><i></i>The rules</span>
+        <table class="rules"><tbody id="rulesBody"></tbody></table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="dryrun">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Dry run on a real chart.</h2>
+      <p>The same rules, run on one real hour of a $0.87M pump.fun runner: every trade, second by second. Its own volume engine is left out, and fees are counted at 0.70%. <span class="tag dry"><i></i>Simulation · 12 Dec 2026</span></p>
+    </div>
+    <div class="dr-panel">
+      <div class="dr-chart" id="drChart"></div>
+      <div class="legend"><span><i style="background:#EAF7F5"></i>price</span><span><i style="background:rgba(234,247,245,.35)"></i>real buys</span><span><i style="background:var(--shock)"></i>step shock</span><span><i style="background:#fff;outline:2px solid var(--shock)"></i>flatline shock</span></div>
+    </div>
+    <div class="dr-stats" id="drStats"></div>
+    <div class="cmp" id="cmp"></div>
+    <p class="dr-note" id="drNote"></p>
+  </div>
+</section>
+
+<section class="band" id="vs">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>A pacemaker never stops. A defibrillator waits.</h2>
+      <p>Volume engines trade on a timer, so the fees go round in circles. DEFIB holds its charge for the moments that need it.</p>
+    </div>
+    <div class="vs">
+      <div class="card">
+        <span class="tag"><i></i>Trade-every-second engines</span>
+        <ul><li>A trade on a timer, every second, whether anyone is buying or not.</li><li>Buys and sells, so much of the fee money comes back out as sells.</li><li>Fills the chart with volume that isn't buyers.</li></ul>
+        <div class="mini"><svg viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 35 l4-8 4 16 4-8 4-6 4 12 4-6 4-8 4 16 4-8 4-6 4 12 4-6 4-8 4 16 4-8 4-6 4 12 4-6 4-8 4 16 4-8 4-6 4 12 4-6 4-8 4 16 4-8 4-6 4 12 4-6 4-8 4 16 4-8 4-6 4 12 4-6 4-8 4 16 4-8 4-6 4 12 4-6 4-8 4 16 4-8 4-6 4 12 4-6 4-8 4 16 4-8 4-6 4 12 4-6 4-8 4 16 4-8 4-6 4 12 4-6 4-8 4 16 4-8 4-6 4 12 4-6 4-8 4 16 4-8 4-6 4 12 4-6 4-8 4 16 4-8 4-6 4 12 4-6 4-8 4 16 4-8" stroke="#6B767C" stroke-width="1.6" fill="none"/></svg></div>
+      </div>
+      <div class="card us">
+        <span class="tag" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12);color:#D5E0E2"><i style="background:var(--shock)"></i>DEFIB</span>
+        <ul><li>Silent while the chart is alive. Real buyers are the heartbeat.</li><li>One big buy when it goes quiet or drops a step. Never a sell.</li><li>Every token it buys is burned in the same transaction, so supply only goes down.</li></ul>
+        <div class="mini"><svg viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 44 H30 l3-14 3 22 3-8 H80 l3-18 3 26 3-8 H120 H190" stroke="#EAF7F5" stroke-width="1.6" fill="none"/><path d="M190 44 l4-40 5 0 4 58 4-24 4 12 4-6 H300" stroke="#FF6A43" stroke-width="2.2" fill="none" stroke-linejoin="round"/></svg></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="verify" style="background:var(--bg2);border-top:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Check everything.</h2>
+      <p>The engine wallet is the coin's creator, so every creator fee lands there and every shock leaves from there. The code is public.</p>
+    </div>
+    <div class="ver" id="ver"></div>
+  </div>
+</section>
+
+<section class="band" id="use">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Use DEFIB on your coin.</h2>
+      <p>Next: the same engine for any pump.fun coin. <span class="tag soon"><i></i>Coming</span></p>
+    </div>
+    <div class="use">
+      <div class="card big">
+        <h3>Your fees, your own shock engine.</h3>
+        <ol>
+          <li>Get a DEFIB wallet for your coin, one wallet per coin.</li>
+          <li>Send your coin's creator fees to it on pump.fun and lock the split.</li>
+          <li>The same rules run on your chart: flatline, step, buy, burn. Never a sell.</li>
+        </ol>
+      </div>
+      <div class="board" aria-hidden="true">
+        <div class="row"><i></i><span>your coin</span><span>charge</span><span>burned</span></div>
+        <div class="row"><i></i><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span></div>
+        <div class="row"><i></i><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span></div>
+        <div class="cap">A board of every coin on DEFIB · coming</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="faq" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head"><h2>Questions.</h2></div>
+    <div class="faq">
+      <details><summary>What counts as a real buy?</summary><p>A buy of at least <span class="rMin">0.1</span> SOL that isn't flagged as MEV or a bundle, isn't from a wallet trading <span class="rBot">30</span>+ times an hour, and isn't the engine's own buy. Sells never reset the quiet timer: a chart with only sells is dying.</p></details>
+      <details><summary>Where does the SOL come from?</summary><p>Only from $DEFIB's creator fees. The engine wallet launched the coin, so it is the creator and pump.fun pays its fees there. The engine claims them every two minutes and keeps a small reserve for transaction fees.</p></details>
+      <details><summary>Can the engine sell?</summary><p>No. The engine's code has no sell path, and the tokens it buys are burned in the same transaction, so it never holds any. The code is on GitHub.</p></details>
+      <details><summary>Why not trade every second?</summary><p>A small buy every second barely moves anything, and round trips send fees back out as sells. DEFIB saves the charge for a dead minute or a dip, when one bigger buy does something you can see on the chart.</p></details>
+      <details><summary>What if the fees are small?</summary><p>Then it waits. The meter shows the charge and the arm line. It arms at <span class="rArm">0.3%</span> of the pool's SOL, so each shock is big enough to matter, and it is never more than <span class="rCap">1.5%</span> of the pool.</p></details>
+      <details><summary>Can someone game the step?</summary><p>Dumping 5% to trigger a buy costs the seller more than the shock gives back: the shock is capped at <span class="rCap">1.5%</span> of the pool, there is a <span class="rCool">60</span> s pause between shocks, and every buy has a slippage limit.</p></details>
+      <details><summary>Is this financial advice?</summary><p>No. $DEFIB is a memecoin with an engine attached. Nothing here is a promise of price.</p></details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top"><div class="foot-word">DEFIB</div><div class="foot-links"><a href="#log">Shock log</a><a href="#how">How it fires</a><a href="#verify">Verify</a><a id="ghLink" href="#">GitHub</a><a id="xFoot" href="#" hidden>X</a></div></div>
+    <div class="foot-bot"><span>Only fires when the chart flatlines.</span><span>Trades: Jupiter · Chain: Solana RPC · Not financial advice.</span></div>
+  </div>
+</footer>
+<div class="toast" id="toast">Copied</div>
+
+<script>
+{
+const CONFIG={"mint":"","wallet":"","rules":{"flatlineSec":30,"stepPct":5,"minRealBuySol":0.1,"botTradesPerHour":30,"armPctOfPool":0.3,"minArmSol":0.1,"maxShockPctOfPool":1.5,"cooldownSec":60},"repo":"buzzlightyear163/defib","state":"https://raw.githubusercontent.com/buzzlightyear163/defib/data/state.json","x":""};
+const DRY={"label":"Real trades from a $0.87M pump.fun runner, 12 Dec 2026, 12:17–13:17 CET. Fees at 0.70%, its own volume engine left out. A simulation: nothing was bought.","mcap0":870677,"rules":{"flatlineSec":30,"stepPct":5,"armSol":1.96,"cooldownSec":60,"maxShockPctOfPool":1.5},"totals":{"shocks":6,"flatline":1,"step":5,"spentSol":16.2,"burnedTokens":1164764,"burnPct":0.124,"leftSol":1.22,"longestWaitMin":12.4,"feesSol":17.33},"compare":[{"rule":"30 s · −5% · arm 0.5 SOL","shocks":18,"flatline":4,"step":14,"avg":0.9,"max":2.53,"spent":16.2},{"rule":"30 s · −5% · arm 1 SOL","shocks":11,"flatline":3,"step":8,"avg":1.47,"max":2.53,"spent":16.2},{"rule":"30 s · −5% · arm 0.3% of pool","shocks":6,"flatline":1,"step":5,"avg":2.7,"max":3.85,"spent":16.2,"pick":true},{"rule":"30 s · −8% · arm 0.5 SOL","shocks":7,"flatline":1,"step":6,"avg":1.24,"max":2.41,"spent":8.7}],"shocks":[[536,"S",2.65,188790,0.81],[743,"S",1.98,151731,0.61],[1199,"S",1.96,154686,0.6],[1942,"F",2.08,158025,0.64],[2654,"S",3.85,268440,1.18],[3384,"S",3.68,243092,1.13]],"buys":[[1,3.05],[3,0.85],[4,0.16],[10,0.14],[22,0.8],[30,3.09],[33,0.3],[40,0.35],[41,0.27],[51,0.53],[65,1.59],[89,0.26],[114,0.1],[152,0.1],[169,0.27],[169,0.79],[174,1.36],[179,1.52],[191,0.59],[204,1.02],[204,0.11],[233,0.3],[236,0.17],[240,0.84],[255,0.2],[266,0.17],[269,0.26],[269,0.21],[274,1.01],[288,0.26],[290,0.86],[312,0.42],[316,0.84],[317,0.46],[319,0.43],[320,1.49],[323,3.22],[327,0.5],[342,0.99],[345,0.12],[345,0.39],[353,0.47],[358,0.86],[361,0.66],[375,0.21],[376,0.15],[386,0.39],[390,0.12],[421,0.86],[427,0.86],[434,0.5],[441,0.99],[446,0.85],[453,0.3],[468,0.1],[475,0.99],[504,0.15],[506,0.86],[507,0.5],[510,0.51],[512,1.45],[519,0.57],[520,0.43],[522,1.71],[524,0.17],[524,0.75],[530,0.15],[536,0.53],[536,0.59],[536,1.98],[537,0.12],[538,0.3],[543,3.72],[546,0.1],[546,0.27],[551,0.5],[554,0.26],[554,9.42],[555,1.55],[558,0.99],[558,0.32],[561,0.98],[563,4.27],[564,0.5],[568,0.51],[570,0.2],[570,0.12],[573,0.3],[574,1.77],[574,0.17],[580,0.69],[583,10.39],[590,0.27],[594,0.51],[595,0.99],[596,0.14],[600,0.15],[602,0.47],[603,0.2],[605,0.12],[606,0.3],[607,3.43],[607,0.86],[607,0.47],[612,1.03],[619,0.13],[621,1.09],[628,0.16],[632,0.17],[634,0.96],[634,0.7],[650,0.22],[659,0.74],[665,0.85],[667,0.82],[669,0.41],[676,0.83],[678,0.5],[689,0.5],[698,0.12],[704,0.27],[708,1.72],[715,0.63],[716,0.24],[724,0.58],[735,0.5],[742,0.45],[743,0.17],[746,0.11],[751,0.86],[757,3],[762,0.5],[764,0.17],[766,1.33],[768,1.89],[769,0.1],[772,0.38],[773,0.25],[774,1.89],[776,0.99],[777,0.16],[778,0.54],[780,2.01],[791,0.49],[792,0.5],[795,0.35],[795,0.34],[796,0.15],[797,1.84],[819,0.41],[820,0.3],[822,0.27],[822,2.51],[829,0.18],[833,0.26],[834,0.86],[864,0.38],[881,1.68],[896,1.2],[898,0.17],[907,0.82],[912,0.25],[927,0.16],[947,0.39],[947,0.99],[948,0.41],[957,0.17],[971,0.41],[974,0.17],[975,3],[977,0.36],[978,0.99],[982,1.49],[993,0.34],[1004,0.34],[1004,0.49],[1005,0.2],[1019,0.68],[1021,0.68],[1026,0.71],[1052,2.22],[1057,0.3],[1063,0.3],[1074,0.63],[1076,1.35],[1099,0.14],[1100,0.18],[1103,0.14],[1106,0.17],[1106,0.17],[1112,0.3],[1120,0.12],[1127,0.17],[1129,4.93],[1131,0.77],[1135,0.22],[1141,0.86],[1144,1.73],[1144,0.17],[1148,0.13],[1153,0.2],[1171,0.5],[1173,0.32],[1176,0.34],[1185,0.11],[1188,0.86],[1195,0.31],[1199,0.6],[1199,0.5],[1200,0.51],[1202,0.49],[1204,0.58],[1205,0.34],[1214,0.26],[1219,0.26],[1235,0.1],[1240,0.2],[1252,2.97],[1253,2.97],[1254,1.11],[1257,0.17],[1270,0.43],[1272,8.66],[1273,0.17],[1283,0.37],[1293,0.42],[1306,0.26],[1308,1.07],[1341,0.21],[1347,0.49],[1365,4.94],[1368,2.97],[1370,3.67],[1374,0.89],[1375,1.13],[1377,0.12],[1384,0.25],[1398,0.86],[1400,0.75],[1402,0.86],[1411,0.17],[1417,1.71],[1418,1.59],[1427,0.95],[1441,2.3],[1446,0.85],[1448,1.46],[1478,0.22],[1485,1.71],[1487,0.13],[1502,0.78],[1502,0.99],[1519,0.49],[1523,0.22],[1528,0.25],[1559,0.43],[1562,0.34],[1563,2.06],[1570,2.06],[1572,0.43],[1573,1.27],[1584,1.02],[1585,4.94],[1586,2.09],[1588,1.71],[1596,4.94],[1597,1.23],[1602,0.85],[1611,0.34],[1694,1.12],[1696,0.5],[1702,0.5],[1702,0.34],[1704,0.37],[1729,7.46],[1746,0.5],[1751,0.15],[1760,0.17],[1761,0.65],[1762,0.17],[1780,0.37],[1788,0.43],[1800,0.34],[1816,1.59],[1826,1.25],[1841,2.66],[1861,0.38],[1861,0.79],[1878,12.19],[1883,1.4],[1884,0.99],[1884,0.77],[1912,0.69],[1964,0.3],[1977,0.24],[1982,0.12],[1983,0.12],[1986,0.33],[2025,0.17],[2050,15],[2091,0.99],[2092,1.34],[2095,0.2],[2117,0.17],[2128,1.72],[2160,0.85],[2173,1.17],[2199,0.51],[2203,3.12],[2237,0.2],[2242,0.14],[2258,0.33],[2271,0.15],[2274,0.17],[2280,0.32],[2287,1.71],[2293,0.85],[2313,0.17],[2315,0.12],[2318,0.52],[2318,0.25],[2328,1.29],[2340,9.88],[2343,9.88],[2347,1.31],[2348,9.88],[2350,0.19],[2351,0.33],[2352,9.88],[2363,0.34],[2382,0.23],[2401,0.85],[2404,0.22],[2411,0.23],[2416,0.2],[2419,0.2],[2439,0.85],[2440,0.51],[2447,1.68],[2479,4.29],[2490,0.2],[2509,0.43],[2520,8.55],[2521,9.88],[2524,9.88],[2528,9.88],[2532,9.88],[2535,9.88],[2537,0.75],[2538,9.88],[2544,0.25],[2547,2.99],[2550,5.56],[2552,0.13],[2553,0.34],[2554,0.33],[2559,0.17],[2567,0.43],[2579,0.17],[2580,0.55],[2581,1],[2582,49.49],[2584,0.48],[2585,0.19],[2590,0.85],[2594,0.99],[2596,0.34],[2601,0.21],[2601,1.11],[2603,0.34],[2605,0.34],[2617,3.21],[2620,0.42],[2624,0.43],[2625,0.14],[2628,0.22],[2630,0.2],[2633,0.2],[2654,4.95],[2656,1.65],[2660,0.75],[2668,0.34],[2669,0.43],[2671,0.19],[2673,0.99],[2676,4.45],[2678,0.99],[2680,0.25],[2691,0.19],[2692,1.79],[2693,0.99],[2698,0.19],[2703,0.15],[2705,0.46],[2706,0.34],[2707,0.33],[2709,1.09],[2722,0.2],[2737,0.47],[2754,0.2],[2764,0.72],[2767,0.17],[2768,1.6],[2772,0.3],[2776,0.97],[2779,0.3],[2790,0.16],[2798,0.52],[2810,0.26],[2815,0.1],[2819,0.53],[2826,8.57],[2829,8.57],[2834,0.17],[2836,0.49],[2843,0.48],[2858,0.21],[2861,0.25],[2864,0.26],[2875,0.61],[2876,0.26],[2884,0.27],[2899,0.26],[2908,0.26],[2927,0.27],[2942,0.9],[2947,1.22],[2949,0.21],[2951,4.95],[2952,4.95],[2953,4.95],[2956,1.64],[2960,0.3],[2965,0.15],[2972,0.34],[2972,0.17],[2977,3],[2979,2.23],[2988,1],[3003,0.26],[3007,0.13],[3041,0.59],[3051,4.59],[3062,8.64],[3063,3.43],[3079,0.78],[3100,1.29],[3104,1.25],[3109,0.2],[3111,0.72],[3114,1.71],[3119,1.37],[3122,1.7],[3150,0.91],[3184,0.91],[3186,2.95],[3187,0.35],[3190,0.48],[3199,2],[3199,1.97],[3204,3.29],[3208,0.43],[3210,0.34],[3214,0.21],[3219,0.4],[3222,0.99],[3224,0.14],[3231,0.69],[3238,0.26],[3238,2.56],[3250,0.3],[3260,4.26],[3260,0.34],[3260,0.71],[3263,9.76],[3266,0.68],[3269,0.75],[3269,0.17],[3277,0.25],[3283,0.49],[3283,0.99],[3285,8.59],[3290,8.59],[3296,8.59],[3303,4.95],[3304,4.95],[3304,8.58],[3305,4.95],[3306,2.18],[3314,0.33],[3327,0.37],[3331,4.23],[3332,6.92],[3338,0.17],[3340,0.53],[3343,0.34],[3348,0.32],[3348,0.22],[3354,1.97],[3373,1],[3376,5.32],[3378,0.64],[3382,1.01],[3388,4.46],[3390,0.87],[3391,0.75],[3395,0.47],[3398,0.27],[3407,0.2],[3408,0.34],[3421,0.23],[3421,0.49],[3423,0.12],[3428,0.26],[3431,0.17],[3442,0.53],[3448,0.59],[3451,0.14],[3477,0.12],[3489,1.5],[3496,0.21],[3499,7.61],[3501,0.42],[3513,0.73],[3515,0.83],[3517,0.43],[3517,2],[3519,4.45],[3519,0.4],[3521,0.79],[3525,0.46],[3525,4.22],[3528,0.98],[3529,0.78],[3535,1.65],[3536,3.16],[3543,0.29],[3553,0.11],[3560,1.83],[3561,0.31],[3572,0.45],[3575,1.57],[3575,1.72],[3576,2.96],[3589,0.2],[3594,0.13]],"price":[1,1.014,1.0006,1.0089,0.9849,1.0007,1.0085,0.9932,1.0111,0.9952,0.9907,1.0088,1.0077,1.0127,0.9945,1.0101,1.0068,1.004,1.0131,1.017,0.9948,1.0073,1.0007,1.005,1.0073,1.0074,1.0041,0.9794,0.9996,0.9786,0.9772,0.9961,0.998,0.9848,0.9972,0.9816,0.9881,0.9989,0.9959,0.9973,0.9791,0.995,0.9985,0.9834,0.9921,0.971,0.9892,0.9784,1.0013,0.9731,0.9796,0.9795,0.9761,0.9763,0.9539,0.9754,0.9778,0.965,0.9572,0.9464,0.9563,0.9521,0.9403,0.9542,0.939,0.9501,0.9437,0.944,0.9605,0.9633,0.9556,0.9624,0.9373,0.9594,0.9673,0.9226,0.9485,0.9531,0.9488,0.9565,0.9387,0.958,0.9415,0.96,0.9548,0.9297,0.9246,0.9211,0.9336,0.9107,0.9397,0.949,0.922,0.9291,0.9101,0.9293,0.9244,0.9111,0.9194,0.9022,0.9123,0.8957,0.9106,0.8901,0.8911,0.9018,0.8939,0.8636,0.8613,0.8461,0.8379,0.8411,0.8501,0.8438,0.8459,0.8343,0.832,0.8569,0.857,0.8591,0.858,0.8633,0.8649,0.8867,0.8636,0.8546,0.8685,0.88,0.8689,0.8585,0.8726,0.8642,0.8581,0.8561,0.8613,0.8386,0.8469,0.838,0.8564,0.8385,0.8275,0.8297,0.8464,0.8322,0.8508,0.8433,0.8251,0.8323,0.8123,0.8079,0.8065,0.8134,0.8195,0.8254,0.8346,0.8537,0.8458,0.8389,0.8454,0.8451,0.8555,0.8419,0.8524,0.8377,0.859,0.8558,0.8558,0.8571,0.8571,0.8569,0.8572,0.8545,0.848,0.8727,0.8501,0.8546,0.8721,0.8659,0.8806,0.8755,0.8671,0.8646,0.8652,0.8464,0.8411,0.8567,0.8608,0.8622,0.8616,0.8575,0.8486,0.8468,0.8507,0.8438,0.844,0.8342,0.8593,0.8522,0.8453,0.8454,0.8298,0.8503,0.8413,0.8282,0.8467,0.8533,0.8315,0.8106,0.8139,0.8131,0.8156,0.805,0.8217,0.7975,0.8217,0.8228,0.8311,0.8348,0.8287,0.8222,0.8203,0.7947,0.8291,0.7997,0.7998,0.7792,0.7842,0.7964,0.7907,0.7717,0.7915,0.7898,0.7888,0.7863,0.7947,0.8007,0.7809,0.7899,0.783,0.7923,0.7736,0.7945,0.796,0.7976,0.7829,0.8087,0.8089,0.8022,0.7904,0.7859,0.7929,0.8069,0.8089,0.8014,0.8157,0.8115,0.8088,0.8075,0.8063,0.8204,0.8001,0.8141,0.819,0.817,0.8156,0.8162,0.8121,0.7993,0.798,0.7922,0.7917,0.8036,0.8003,0.8113,0.8146,0.8035,0.8,0.7957,0.8099,0.7931,0.7976,0.8165,0.818,0.8013,0.8271,0.8125,0.8067,0.8024,0.8171,0.8077,0.8298,0.831,0.8313,0.8314,0.8214,0.8271,0.8111,0.8115,0.7974,0.8063,0.7997,0.8152,0.8264,0.8037,0.8195,0.8164,0.8161,0.8163,0.8117,0.8128,0.8104,0.8088,0.8255,0.8337,0.8312,0.8279,0.8223,0.8369,0.8354,0.8313,0.834,0.8351,0.8305,0.8334,0.8478,0.8295,0.8289,0.8437,0.8388,0.838,0.8225,0.8205,0.8175,0.8315,0.837,0.8312,0.8254,0.8292,0.8112,0.8311,0.8195,0.834,0.8244,0.8211,0.8047,0.8167,0.8248,0.8148,0.8065,0.8038,0.7992,0.8103,0.8001,0.8067,0.7949,0.7947,0.8078,0.8247,0.8164,0.8014,0.8182,0.8178,0.8026,0.8188,0.8103,0.7978,0.8266,0.8137,0.8201,0.8298,0.8353,0.815,0.8073,0.8277,0.8067,0.8182,0.8323,0.8277,0.8202,0.8196,0.8178,0.817,0.8165,0.818,0.8187,0.834,0.8182,0.8174,0.8176,0.817,0.8156,0.831,0.8155,0.8324,0.8194,0.8327,0.8323,0.8174,0.8325,0.8175,0.8336,0.8384,0.8391,0.8235,0.8202,0.8361,0.8367,0.8315,0.8308,0.8125,0.8361,0.8351,0.833,0.8419,0.8251,0.8187,0.8262,0.8322,0.8269,0.837,0.8242,0.8251,0.8235,0.8426,0.8271,0.8273,0.8327,0.8332,0.8405,0.8398,0.8305,0.8291,0.8382,0.844,0.8405,0.8421,0.8418,0.839,0.8572,0.8397,0.8583,0.8583,0.8551,0.8552,0.8389,0.8376,0.8526,0.8241,0.8357,0.8379,0.8384,0.8382,0.8394,0.8286,0.8285,0.8274,0.8238,0.8057,0.8206,0.8305,0.829,0.8337,0.8085,0.8173,0.8199,0.8021,0.8071,0.8107,0.8288,0.8301,0.8432,0.8535,0.8532,0.8657,0.8683,0.8471,0.8373,0.836,0.8369,0.8352,0.849,0.8555,0.8378,0.8353,0.837,0.8534,0.835,0.8337,0.8537,0.8541,0.8625,0.8477,0.8392,0.8554,0.8537,0.8583,0.8668,0.8391,0.8455,0.8425,0.8425,0.8275,0.8444,0.8499,0.8507,0.862,0.8693,0.8787,0.872,0.8578,0.8882,0.8576,0.8557,0.8582,0.8654,0.8629,0.8481,0.9189,0.9306,0.909,0.9085,0.9132,0.9074,0.9121,0.9061,0.9203,0.9223,0.9242,0.9242,0.9289,0.898,0.8894,0.8862,0.8787,0.8749,0.8657,0.8721,0.8788,0.8798,0.8999,0.8853,0.8983,0.9076,0.8999,0.8871,0.9011,0.8994,0.8996,0.9013,0.8822,0.8993,0.9031,0.888,0.894,0.8997,0.8934,0.8843,0.8769,0.9034,0.9043,0.9033,0.9151,0.9083,0.8973,0.8944,0.8809,0.9101,0.9202,0.9031,0.8948,0.8918,0.9081,0.8937,0.8968,0.8962,0.9126,0.8976,0.9204,0.9121,0.9174,0.9206,0.8992,0.9209,0.9053,0.9185,0.8951,0.9118,0.9126,0.9031,0.9086,0.9132,0.9099,0.9192,0.9143,0.8976,0.8946,0.9225,0.8975,0.9118,0.8894,0.8903,0.9066,0.8866,0.8943,0.9071,0.908,0.9118,0.8955,0.8877,0.8917,0.8843,0.9046,0.8995,0.9088,0.9004,0.9093,0.892,0.9094,0.8939,0.9132,0.9146,0.9245,0.9193,0.9188,0.9295,0.9353,0.9139,0.9176,0.9168,0.8949,0.9095,0.8971,0.8939,0.9019,0.8852,0.8827,0.8833,0.9031,0.9123,0.9149,0.9093,0.9204,0.9366,0.9223,0.9397,0.9307,0.9278,0.9304,0.9334,0.9173,0.9183,0.9248,0.9253,0.9196,0.9059,0.9087,0.8964,0.912,0.9212,0.9127,0.948,0.9476,0.9671,0.9509,0.9694,0.9528,0.9544,0.9643,0.9658,0.9791,0.9714,0.9726,0.9763,0.957,0.9431,0.9571,0.9445,0.9482,0.9442,0.9629,0.9392,0.9313,0.9455,0.944,0.9289,0.952,0.9484,0.9484,0.9546,0.9585,0.9615,0.9453,0.9373,0.9449,0.9454,0.9447,0.9465,0.9503,0.9384,0.9302,0.9511,0.9494,0.9502,0.9612,0.9657,0.9732,0.979,0.9869,0.9809,0.9858,0.9934,0.9605,0.958,0.9755,0.9879,0.9934,0.9803,0.9886,0.9892,0.9696,0.9879]};
+const R=CONFIG.rules||{};
+const $=id=>document.getElementById(id);
+const LIVE=!!CONFIG.mint;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=2)=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtInt=n=>Math.round(n||0).toLocaleString('en-US');
+const big=n=>n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e4?(n/1e3).toFixed(1)+'k':fmtInt(n);
+const short=a=>a?a.slice(0,4)+'…'+a.slice(-4):'';
+const ago=t=>{const s=Math.max(0,Math.round((Date.now()-t)/1000));return s<60?s+'s ago':s<3600?Math.floor(s/60)+'m ago':Math.floor(s/3600)+'h ago'};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1400)};
+const copy=v=>{if(!v)return;navigator.clipboard.writeText(v).then(()=>toast('Copied')).catch(()=>toast(v))};
+
+/* ---------- static bits from the config ---------- */
+$('kFlat').textContent=R.flatlineSec+' s';$('kStep').textContent='−'+R.stepPct+'%';
+$('qLbl').textContent='fires at '+R.flatlineSec+' s';$('qMo').textContent='/ '+R.flatlineSec+' s';
+$('sLbl').textContent='fires at −'+R.stepPct+'%';$('sMo').textContent='/ −'+R.stepPct+'%';
+$('hMin').textContent=R.minRealBuySol;$('hBot').textContent=R.botTradesPerHour;$('hArm').textContent=R.armPctOfPool+'%';$('hCap').textContent=R.maxShockPctOfPool+'%';
+$('hFlat').textContent=R.flatlineSec+' s';$('hStep').textContent=R.stepPct+'%';$('hCool').textContent=R.cooldownSec+' s';
+document.querySelectorAll('.rMin').forEach(e=>e.textContent=R.minRealBuySol);document.querySelectorAll('.rBot').forEach(e=>e.textContent=R.botTradesPerHour);
+document.querySelectorAll('.rArm').forEach(e=>e.textContent=R.armPctOfPool+'%');document.querySelectorAll('.rCap').forEach(e=>e.textContent=R.maxShockPctOfPool+'%');document.querySelectorAll('.rCool').forEach(e=>e.textContent=R.cooldownSec);
+$('capNote').textContent=`Arms at ${R.armPctOfPool}% of the pool's SOL. Fires on a flatline or a step.`;
+$('rulesBody').innerHTML=[
+ ['Flatline',`${R.flatlineSec} s with no real buy`],['Real buy',`≥ ${R.minRealBuySol} SOL · no MEV, bundles, bots or the engine`],['Step',`−${R.stepPct}% from the top since the last shock`],
+ ['Arms at',`${R.armPctOfPool}% of the pool's SOL (min ${R.minArmSol} SOL)`],['Biggest shock',`${R.maxShockPctOfPool}% of the pool's SOL`],['Pause between shocks',`${R.cooldownSec} s`],['Sells','Never']
+].map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('');
+const repo='https://github.com/'+CONFIG.repo;
+$('ghLink').href=repo;
+if(CONFIG.x){for(const id of ['xLink','xFoot']){$(id).href=CONFIG.x;$(id).hidden=false}}
+if(LIVE){
+  $('caHdrTxt').textContent=short(CONFIG.mint);$('caHdr').onclick=()=>copy(CONFIG.mint);
+  const b=$('buyBtn');b.textContent='Buy $DEFIB';b.href='https://pump.fun/coin/'+CONFIG.mint;b.target='_blank';b.rel='noopener';
+}
+
+/* ---------- the ECG trace ---------- */
+const cv=$('ecg'),ctx=cv.getContext('2d');
+let W=0,H=0;const DPR=Math.min(2,window.devicePixelRatio||1);
+const cols=[];let labels=[];let queue=[];
+function size(){const r=cv.getBoundingClientRect();W=Math.max(10,Math.round(r.width));H=Math.round(r.height);cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+  while(cols.length<W)cols.unshift({y:0,c:0});while(cols.length>W)cols.shift();}
+new ResizeObserver(size).observe(cv);size();
+const noise=()=>(Math.random()-.5)*1.2;
+function beat(sol){const a=Math.max(.3,Math.min(1,.28+Math.log10(1+sol*4)*.55));
+  [0,-2,-4,-5,-4,-2,0,0,0,0,3,6,-18*a,-46*a,-70*a,-46*a,-10*a,14*a,22*a,12*a,4,0,0,0,0,-3,-6,-8,-9,-8,-6,-3,-1,0].forEach(v=>queue.push({y:v,c:0}));}
+function blip(){[0,-3,-6,-3,0].forEach(v=>queue.push({y:v,c:0}))}
+function dip(){[0,1,3,6,9,10,8,4,1,0].forEach(v=>queue.push({y:v,c:0}))}
+function shockWave(txt,sub){
+  const p=[0,0,0,0,0,0,-30,-90,-150,-200,-200,-200,-200,-200,-190,-160,40,90,110,100,70,30];
+  for(let i=0;i<40;i++)p.push(Math.round(Math.sin(i/2.3)*38*Math.exp(-i/9)));
+  const at=W+queue.length+8;p.forEach(v=>queue.push({y:v,c:1}));labels.push({x:at,txt,sub});
+}
+let accPx=0;const SPEED=78;
+function advance(dt){accPx+=dt*SPEED;const n=Math.floor(accPx);accPx-=n;
+  for(let i=0;i<n;i++){cols.push(queue.length?queue.shift():{y:noise(),c:0});cols.shift()}
+  labels.forEach(l=>l.x-=n);labels=labels.filter(l=>l.x>-160);
+  if(queue.length>W*1.5)queue.splice(0,queue.length-W);}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='rgba(160,200,210,.06)';ctx.lineWidth=1;ctx.beginPath();
+  for(let x=W%24;x<W;x+=24){ctx.moveTo(x+.5,0);ctx.lineTo(x+.5,H)}for(let y=H%24;y<H;y+=24){ctx.moveTo(0,y+.5);ctx.lineTo(W,y+.5)}ctx.stroke();
+  const base=H*.62,sc=H/260;
+  ctx.setLineDash([3,5]);ctx.strokeStyle='rgba(160,200,210,.14)';ctx.beginPath();ctx.moveTo(0,base+.5);ctx.lineTo(W,base+.5);ctx.stroke();ctx.setLineDash([]);
+  for(const pass of [0,1]){
+    ctx.lineWidth=pass?1.8:6;ctx.lineJoin='round';ctx.lineCap='round';let cur=-1;ctx.beginPath();
+    for(let x=0;x<cols.length;x++){const c=cols[x],y=base+c.y*sc;
+      if(c.c!==cur){if(cur!==-1)ctx.stroke();ctx.beginPath();cur=c.c;ctx.strokeStyle=cur?(pass?'#FF6A43':'rgba(255,75,31,.35)'):(pass?'#EAF7F5':'rgba(180,235,230,.12)');ctx.shadowColor=cur?'rgba(255,75,31,.9)':'rgba(190,240,235,.6)';ctx.shadowBlur=pass?(cur?14:6):0;if(x>0)ctx.moveTo(x-1,base+cols[x-1].y*sc);else ctx.moveTo(x,y)}
+      ctx.lineTo(x,y)}
+    ctx.stroke();ctx.shadowBlur=0;
+  }
+  const hy=base+cols[cols.length-1].y*sc;ctx.fillStyle='#fff';ctx.shadowColor='rgba(200,255,250,1)';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(W-2,hy,3,0,7);ctx.fill();ctx.shadowBlur=0;
+  for(const l of labels){if(l.x>W)continue;const x=l.x;ctx.font='600 11px "Martian Mono"';const tw=ctx.measureText(l.txt).width+16,lx=x+12;
+    ctx.fillStyle='rgba(255,75,31,.16)';rr(lx,14,tw,22,6);ctx.fill();ctx.fillStyle='#FF8A6A';ctx.fillText(l.txt,lx+8,29);
+    ctx.font='500 8.5px "Martian Mono"';ctx.fillStyle='rgba(255,138,106,.7)';ctx.fillText(l.sub,lx+8,48);
+    ctx.strokeStyle='rgba(255,75,31,.3)';ctx.setLineDash([2,4]);ctx.beginPath();ctx.moveTo(x,52);ctx.lineTo(x,H-8);ctx.stroke();ctx.setLineDash([])}
+}
+for(let i=0;i<W;i++){cols.push({y:noise(),c:0});cols.shift()}
+
+/* ---------- monitor view ---------- */
+const NC=innerWidth<640?16:24;const cellsEl=$('cells');for(let i=0;i<NC;i++)cellsEl.appendChild(document.createElement('i'));
+const cellEls=[...cellsEl.querySelectorAll('i')];
+let firing=false;
+function setStatus(k,txt,sub){if(firing&&k!=='clear'&&k!=='firing')return;$('status').className='status '+k;$('statusTxt').textContent=txt;$('statusSub').textContent=sub||''}
+function lights(n){['b1','b2','b3'].forEach((id,i)=>$(id).classList.toggle('on'+(i+1),i+1===n))}
+function view(v){
+  const q=Math.min(R.flatlineSec,Math.max(0,v.quiet));
+  $('quiet').textContent=Math.floor(Math.max(0,v.quiet));$('quietBar').style.width=(q/R.flatlineSec*100)+'%';$('vQuiet').classList.toggle('hot',q>R.flatlineSec*.66);
+  const dd=Math.max(0,v.fromTop||0);$('step').textContent='−'+dd.toFixed(1);$('stepBar').style.width=Math.min(100,dd/R.stepPct*100)+'%';$('vStep').classList.toggle('hot',dd>R.stepPct*.7);
+  $('chg').innerHTML=fmt(v.charge)+'<small>SOL</small>';$('shk').textContent=fmtInt(v.shocks);$('bgt').innerHTML=fmt(v.bought)+'<small>SOL</small>';$('brn').innerHTML=big(v.burned)+'<small>DEFIB</small>';
+  const arm=Math.max(v.arm||0.1,0.0001),scale=Math.max(arm*2,v.charge*1.05,0.2);
+  $('capTxt').textContent=fmt(v.charge)+' / '+fmt(arm)+' SOL';
+  $('arm').style.left=`calc(5px + ${(arm/scale)*100}% - ${(arm/scale)*10}px)`;
+  const lit=Math.round(Math.min(1,v.charge/scale)*cellEls.length);cellEls.forEach((e,i)=>{e.className=i<lit?(v.charge>=arm?'full':'on'):''});
+  if(!firing){
+    if(v.idle){setStatus('idle',v.idle,v.idleSub);lights(0)}
+    else if(v.charge<arm){setStatus('charging','CHARGING',Math.min(99,Math.floor(v.charge/arm*100))+'% TO ARM');lights(2)}
+    else if(v.quiet>R.flatlineSec*.5){setStatus('','FLATLINE?','NO REAL BUYS');lights(1)}
+    else{setStatus('','ARMED','WATCHING');lights(1)}
+  }
+}
+function fire(sol,tok,why,done){
+  firing=true;$('status').className='status clear';$('statusTxt').textContent='CLEAR';$('statusSub').textContent='STAND BACK';lights(3);$('b3').classList.add('pressed');$('screen').classList.add('flash');
+  setTimeout(()=>{$('status').className='status firing';$('statusTxt').textContent='FIRING';$('statusSub').textContent=why==='flatline'?'FLATLINE':'STEP';
+    shockWave('⚡ '+fmt(sol)+' SOL',(why==='flatline'?'FLATLINE':'STEP')+' · '+big(tok)+' BURNED');$('device').classList.add('jolt');done&&done()},650);
+  setTimeout(()=>{$('screen').classList.remove('flash');$('device').classList.remove('jolt');$('b3').classList.remove('pressed');firing=false},1500);
+}
+function lastLine(s,dry){if(!s){$('lastTxt').textContent='No shocks yet';$('lastAgo').textContent='';return}
+  $('lastTxt').innerHTML=`${dry?'Dry run · ':'Last shock · '}<b>${fmt(s.sol)} SOL</b> bought → <b>${fmtInt(s.burned)} DEFIB</b> burned`;
+  $('lastAgo').textContent=s.at?ago(Date.parse(s.at)):'';
+  const a=$('lastTx');if(s.tx){a.href='https://solscan.io/tx/'+s.tx;a.textContent='tx ↗';a.target='_blank'}else{a.href='#log';a.textContent='log ↓';a.removeAttribute('target')}}
+
+/* ---------- shock log + totals ---------- */
+function renderLog(shocks,totals,dry){
+  const tot=[['Shocks',fmtInt(totals.shocks),''],['SOL bought',fmt(totals.sol),'SOL'],['DEFIB burned',big(totals.burned),''],['Of supply',(totals.burnPct||0).toFixed(3),'%'],[dry?'Fees in the hour':'Fees claimed',fmt(totals.fees),'SOL']];
+  $('totals').innerHTML=tot.map(([l,v,u],i)=>`<div class="tot${i===2?' hot':''}"><div class="l">${esc(l)}</div><div class="v">${esc(v)}${u?`<small>${esc(u)}</small>`:''}</div></div>`).join('');
+  const rows=[...shocks].reverse().map(s=>`<tr><td class="n">${s.n}</td><td class="mono">${esc(s.time)}</td><td><span class="why t-${s.why}${dry?' dry':''}">${s.why==='flatline'?'FLATLINE':'STEP'}</span> <span class="mono" style="color:var(--mute)">${esc(s.detail||'')}</span></td><td class="num">${fmt(s.sol)} SOL</td><td class="num">${fmtInt(s.burned)}</td><td class="num">${s.move!=null?'+'+fmt(s.move):'—'}%</td><td>${s.tx?`<a class="txl" target="_blank" rel="noopener" href="https://solscan.io/tx/${esc(s.tx)}">${esc(short(s.tx))} ↗</a>`:'<span class="mono" style="color:var(--faint)">dry run</span>'}</td></tr>`).join('');
+  const empty=dry?`<tr><td colspan="7" class="empty"><div><span class="tag dry"><i></i>Dry run</span>The live log starts at launch. Until then, these are the six shocks from the dry run below.</div></td></tr>`:(!shocks.length?`<tr><td colspan="7" class="empty"><div><span class="tag live"><i></i>Live</span>Engine is on. The first shock lands here the moment it fires.</div></td></tr>`:'');
+  $('logBody').innerHTML=empty+rows;
+}
+
+/* ---------- dry run: the chart and the numbers ---------- */
+(function dryRun(){
+  const D=DRY,T=3600,host=$('drChart');
+  function drawChart(){
+    const w=host.clientWidth,h=host.clientHeight;if(!w)return;
+    const pad={l:42,r:10,t:30,b:40},iw=w-pad.l-pad.r,ih=h-pad.t-pad.b;
+    const ps=D.price,mn=Math.min(...ps)*0.985,mx=Math.max(...ps)*1.01;
+    const X=t=>pad.l+t/T*iw,Y=p=>pad.t+(1-(p-mn)/(mx-mn))*ih;
+    let path='';ps.forEach((p,i)=>{path+=(i?'L':'M')+X(i*5).toFixed(1)+' '+Y(p).toFixed(1)});
+    const bins=new Array(120).fill(0);for(const [t,s] of D.buys)bins[Math.min(119,Math.floor(t/30))]+=s;const bmax=Math.max(...bins);
+    const bars=bins.map((v,i)=>`<rect x="${(X(i*30)+1).toFixed(1)}" y="${(h-pad.b+4).toFixed(1)}" width="${Math.max(1,iw/120-2).toFixed(1)}" height="${(v/bmax*22).toFixed(1)}" fill="rgba(234,247,245,.32)" transform="translate(0,${(-(v/bmax*22)).toFixed(1)}) translate(0,22)"/>`).join('');
+    const grid=[0,.25,.5,.75,1].map(f=>{const p=mn+(mx-mn)*f;return `<line x1="${pad.l}" x2="${w-pad.r}" y1="${Y(p)}" y2="${Y(p)}" stroke="rgba(160,200,210,.07)"/><text x="${pad.l-8}" y="${Y(p)+3}" text-anchor="end" font-family="Martian Mono" font-size="9" fill="#55676C">$${Math.round(D.mcap0*p/1000)}k</text>`}).join('');
+    const ticks=[0,10,20,30,40,50,60].map(m=>`<text x="${X(m*60)}" y="${h-6}" text-anchor="middle" font-family="Martian Mono" font-size="9" fill="#55676C">${m?m+' min':'12:17'}</text>`).join('');
+    const sh=D.shocks.map(([t,k,sol,tok])=>{const x=X(t),p=ps[Math.min(ps.length-1,Math.round(t/5))],y=Y(p),fl=k==='F';
+      return `<line x1="${x}" x2="${x}" y1="${pad.t-8}" y2="${h-pad.b}" stroke="${fl?'#fff':'#FF4B1F'}" stroke-opacity=".5" stroke-dasharray="2 4"/><circle cx="${x}" cy="${y}" r="6" fill="${fl?'#fff':'#FF4B1F'}" stroke="#FF4B1F" stroke-width="2"/><text x="${x+8}" y="${pad.t-12}" font-family="Saira Condensed" font-weight="700" font-size="14" fill="${fl?'#EAF7F5':'#FF8A6A'}">${sol} SOL</text>`}).join('');
+    host.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Price over the hour with six shocks marked">${grid}${bars}<path d="${path}" fill="none" stroke="#EAF7F5" stroke-width="1.6" stroke-linejoin="round"/>${sh}${ticks}</svg>`;
+  }
+  new ResizeObserver(drawChart).observe(host);
+  const t=D.totals;
+  $('drStats').innerHTML=[['Shocks',t.shocks,`${t.flatline} flat · ${t.step} step`],['SOL bought',fmt(t.spentSol,1),'SOL'],['Burned',big(t.burnedTokens),''],['Of supply',t.burnPct.toFixed(3),'%'],['Longest wait',t.longestWaitMin.toFixed(0),'min']]
+    .map(([l,v,u],i)=>`<div class="${i===2?'hot':''}"><div class="l">${esc(l)}</div><div class="v">${esc(v)}${u?`<small>${esc(u)}</small>`:''}</div></div>`).join('');
+  const maxN=Math.max(...D.compare.map(c=>c.shocks));
+  $('cmp').innerHTML=`<div class="cmp-row cmp-head"><span>Rule set</span><span>Shocks (flatline · step)</span><span style="text-align:right">Avg</span><span style="text-align:right">Biggest</span></div>`+
+    D.compare.map(c=>`<div class="cmp-row${c.pick?' pick':''}"><span class="rule">${esc(c.rule)}</span><span class="bar"><b class="f" style="width:${c.flatline/maxN*100}%"></b><b class="s" style="width:${c.step/maxN*100}%"></b></span><span class="num">${fmt(c.avg)} SOL</span><span class="num">${fmt(c.max)} SOL</span></div>`).join('');
+  $('drNote').textContent=D.label+' Total SOL is the same for every rule set because every rule spends all the fees; the rules decide how many shocks and how big.';
+})();
+
+/* ---------- mode 1: before launch, replay the dry run ---------- */
+function replay(){
+  const D=DRY,SPEED_X=8;$('modeTag').innerHTML='<b>DRY RUN</b> · REAL TRADES · 12 DEC · 8×';$('devName').textContent='DEFIB-1 · Dry run';
+  const shocks=D.shocks.map(([t,k,sol,tok,mv],i)=>({n:i+1,t,why:k==='F'?'flatline':'step',sol,burned:tok,move:mv}));
+  shocks.forEach(s=>{const m=17+Math.floor(s.t/60),hh=12+Math.floor(m/60);s.time=`${hh}:${String(m%60).padStart(2,'0')}:${String(s.t%60).padStart(2,'0')}`;s.detail=s.why==='flatline'?'30 s quiet':'−5% from top'});
+  renderLog(shocks,{shocks:D.totals.shocks,sol:D.totals.spentSol,burned:D.totals.burnedTokens,burnPct:D.totals.burnPct,fees:D.totals.feesSol},true);
+  $('logNote').textContent='Dry run numbers. At launch this table switches to the live engine and every row links to its transaction.';
+  let sim=0,bi=0,si=0,lastBuy=0,top=1,charge=0,count=0,bought=0,burned=0,lastShock=null;const feePerS=D.totals.feesSol/3600;
+  // start just before the first shock, with the last minute of trades already on the screen
+  const START=500;
+  function prefill(){queue=[];let t=START-90;for(const [bt,sol] of D.buys){if(bt<START-90||bt>=START)continue;const gap=Math.round((bt-t)/SPEED_X*SPEED);for(let i=0;i<gap;i++)queue.push({y:noise(),c:0});beat(sol);t=bt}
+    for(let i=0;i<Math.round((START-t)/SPEED_X*SPEED);i++)queue.push({y:noise(),c:0});while(queue.length){cols.push(queue.shift());cols.shift()}}
+  function reset(){sim=START;bi=0;si=0;while(bi<D.buys.length&&D.buys[bi][0]<sim){lastBuy=D.buys[bi][0];bi++}top=Math.max(...D.price.slice(0,Math.floor(START/5)+1));charge=1.78;count=0;bought=0;burned=0}
+  reset();prefill();
+  let prev=performance.now();
+  function loop(now){const dt=Math.min(.05,(now-prev)/1000);prev=now;
+    const st=sim;sim+=dt*SPEED_X;charge+=dt*SPEED_X*feePerS;
+    while(bi<D.buys.length&&D.buys[bi][0]<sim){beat(D.buys[bi][1]);lastBuy=D.buys[bi][0];bi++}
+    const p=D.price[Math.min(D.price.length-1,Math.floor(sim/5))];top=Math.max(top,p);
+    while(si<D.shocks.length&&D.shocks[si][0]<sim){const s=shocks[si];const sol=s.sol;fire(sol,s.burned,s.why,()=>{count++;bought+=sol;burned+=s.burned;lastShock={sol,burned:s.burned};lastLine(lastShock,true)});charge=Math.max(0,charge-sol);top=p*(1+s.move/100);lastBuy=s.t;si++}
+    if(sim>=3600)reset();
+    advance(dt);draw();
+    view({quiet:sim-Math.max(lastBuy,0),fromTop:(1-p/top)*100,charge,arm:D.rules.armSol,shocks:count,bought,burned});
+    requestAnimationFrame(loop)}
+  requestAnimationFrame(loop);
+}
+
+/* ---------- mode 2: live ---------- */
+function live(){
+  $('modeTag').innerHTML='<b>LIVE</b> · TRADES FROM JUPITER · ENGINE STATE FROM GITHUB';
+  let S=null,seen=new Set(),lastReal=0,lastFireAt=0,priceUsd=null,solUsd=null,firstLoad=true,shownShocks=0;const counts=new Map();
+  async function pullState(){
+    try{const r=await fetch(CONFIG.state+'?t='+Math.floor(Date.now()/15000),{cache:'no-store'});if(!r.ok)throw 0;const s=await r.json();
+      const fresh=!S||s.updated!==S.updated;S=s;
+      const n=(s.shocks||[]).length;
+      if(!firstLoad&&n>shownShocks&&Date.now()-lastFireAt>90e3){const sk=s.shocks[n-1];fire(sk.sol,sk.burned,sk.why)}
+      shownShocks=n;firstLoad=false;
+      const rows=(s.shocks||[]).map(x=>({...x,time:new Date(x.at).toLocaleTimeString('en-GB'),detail:x.why==='flatline'?`${x.quietS} s quiet`:`−${x.dropPct}% from top`}));
+      const t=s.totals||{};renderLog(rows,{shocks:t.shocks,sol:t.solBought,burned:t.tokensBurned,burnPct:t.burnedPct,fees:t.feesClaimedSol},false);
+      $('logState').className='tag live';$('logState').innerHTML='<i></i>Live';
+      $('logNote').textContent=s.updated?`Engine state updated ${ago(Date.parse(s.updated))}.`:'';
+      lastLine((s.shocks||[]).at(-1));
+      if(s.lastRealBuyAt)lastReal=Math.max(lastReal,Date.parse(s.lastRealBuyAt));
+      renderVerify(s);
+    }catch(e){}
+  }
+  async function pullTrades(){
+    try{const r=await fetch(`https://datapi.jup.ag/v1/txs/${CONFIG.mint}?dir=desc&limit=100`);const j=await r.json();const txs=(j.txs||[]).slice().reverse();
+      const fresh=txs.filter(t=>!seen.has(t.actionId));const init=seen.size===0;
+      for(const t of fresh){seen.add(t.actionId);counts.set(t.traderAddress,(counts.get(t.traderAddress)||0)+1);
+        if(t.usdPrice)priceUsd=t.usdPrice;if(t.nativeVolume>0&&t.usdVolume>0)solUsd=t.usdVolume/t.nativeVolume;
+        const ts=Date.parse(t.timestamp);const isEngine=t.traderAddress===CONFIG.wallet;
+        const real=t.type==='buy'&&!isEngine&&!t.isMev&&!(t.holderTags||[]).includes('bundler')&&t.nativeVolume>=R.minRealBuySol&&(counts.get(t.traderAddress)||0)<R.botTradesPerHour;
+        if(real)lastReal=Math.max(lastReal,ts);
+        if(init)continue;
+        if(isEngine&&t.type==='buy'){fire(t.nativeVolume,t.amount||0,'shock');lastFireAt=Date.now()}
+        else if(real)beat(t.nativeVolume);else if(t.type==='buy')blip();else dip();
+      }
+      if(seen.size>3000)seen=new Set([...seen].slice(-1500));
+    }catch(e){}
+  }
+  pullState();pullTrades();setInterval(pullState,20000);setInterval(pullTrades,3000);
+  let prev=performance.now();
+  function loop(now){const dt=Math.min(.05,(now-prev)/1000);prev=now;advance(dt);draw();
+    if(!S){view({quiet:0,fromTop:0,charge:0,arm:R.minArmSol,shocks:0,bought:0,burned:0,idle:'CONNECTING',idleSub:'READING ENGINE'})}
+    else{
+      const stale=Date.now()-Date.parse(S.updated||0)>4*60e3;
+      const c=S.charge||{};const charge=(c.freeSol||0)+(c.claimableSol||0);
+      const quiet=(Date.now()-Math.max(lastReal,Date.parse(S.lastShockAt||0)||0))/1000;
+      let fromTop=S.fromTopPct||0;if(priceUsd&&solUsd&&S.top)fromTop=Math.max(0,(1-(priceUsd/solUsd)/S.top)*100);
+      const t=S.totals||{};
+      $('pwr').classList.toggle('off',stale);
+      view({quiet:Math.min(quiet,9999),fromTop,charge,arm:c.armSol||R.minArmSol,shocks:t.shocks,bought:t.solBought,burned:t.tokensBurned,
+        idle:stale?'RECONNECTING':S.status==='watching'?'WATCHING':null,idleSub:stale?'ENGINE RESTARTING':S.status==='watching'?'KEY NOT SET':''});
+    }
+    requestAnimationFrame(loop)}
+  requestAnimationFrame(loop);
+}
+
+/* ---------- verify ---------- */
+function renderVerify(s){
+  const m=CONFIG.mint,w=CONFIG.wallet;
+  const rows=[
+    ['Token ($DEFIB)',m?m:'Posted at launch',m?[['Copy',()=>copy(m)],['Solscan','https://solscan.io/token/'+m],['pump.fun','https://pump.fun/coin/'+m]]:[]],
+    ['Engine wallet',w?w:'Posted at launch',w?[['Copy',()=>copy(w)],['Solscan','https://solscan.io/account/'+w]]:[]],
+    ['Engine code','engine/ on GitHub: monitor, claim, buy + burn',[['Open',repo+'/tree/main/engine']]],
+    ['Rules file','engine/config.json',[['Open',repo+'/blob/main/engine/config.json']]],
+    ['Engine status',s&&s.updated?`${(s.status||'').toUpperCase()} · updated ${ago(Date.parse(s.updated))}${s.run?.rpc?' · '+s.run.rpc:''}`:(m?'Connecting…':'Starts at launch'),[['State file',repo+'/blob/data/state.json']]],
+    ['Selftest','Claim, curve shock and PumpSwap shock simulated on mainnet',[['Result',repo+'/blob/selftest/selftest.json']]]
+  ];
+  $('ver').innerHTML=rows.map(([l,v,acts],i)=>`<div class="ver-row"><span class="l">${esc(l)}</span><span class="v${/^(Posted|engine\/|Claim|Starts|Connecting|[A-Z]+ ·)/.test(v)?' plain':''}">${esc(v)}</span><span class="a">${acts.map(([t,h],j)=>typeof h==='function'?`<button class="chip" data-r="${i}" data-a="${j}">${esc(t)}</button>`:`<a class="chip" target="_blank" rel="noopener" href="${esc(h)}">${esc(t)} ↗</a>`).join('')}</span></div>`).join('');
+  $('ver').querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>rows[b.dataset.r][2][b.dataset.a][1]());
+}
+renderVerify(null);
+if(LIVE)live();else replay();
+}
+</script>
+</body>
+</html>
