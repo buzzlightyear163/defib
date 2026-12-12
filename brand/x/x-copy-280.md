@@ -40,7 +40,7 @@ Watch the monitor: [länk]
 ```
 Svar 1 (48/280):
 ```text
-CA: [CA]
+CA: 8iWdvYLVABUJzXuePSHkARddAUq82MqAhS1NLwsYjAHW
 ```
 Svar 2 (232/280):
 ```text
@@ -56,7 +56,7 @@ Try it: [länk]
 ## Efter launch
 1. Första timmarna – CA och kärnan (201/280):
 ```text
-CA: [CA]
+CA: 8iWdvYLVABUJzXuePSHkARddAUq82MqAhS1NLwsYjAHW
 
 The engine is on. Fees charge it, dead minutes and 5% dips set it off, and every token it buys is burned on the spot.
 

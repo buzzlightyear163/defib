@@ -63,6 +63,7 @@ function publish(state) {
     state.run.notes.push(process.env.DRY_RUN === "1" ? "dry run: watches, never fires" : "no DEFIB_KEY secret: watches, never fires");
   }
   const wallet = CONFIG.wallet || (kp && kp.publicKey.toBase58());
+  state.wallet = wallet || null;
 
   // rolling hour of trade counts per wallet (bot filter)
   const seen = []; const counts = new Map();
@@ -106,7 +107,10 @@ function publish(state) {
           if (!top || m.price > top) top = m.price;
         } catch (e) { if (tick % 15 === 1) log("market", e.message.slice(0, 80)) }
       }
-      if (!m) { await sleep(CONFIG.pollMs); continue }
+      if (!m) {
+        if (now() - lastPublish >= 60e3) { state.status = "waiting"; state.phase = null; publish(state); lastPublish = now() }
+        await sleep(CONFIG.pollMs); continue;
+      }
 
       /* charge */
       if (tick % 5 === 1 && wallet) {

@@ -789,7 +789,7 @@ function live(){
       const fresh=txs.filter(t=>!seen.has(t.actionId));const init=seen.size===0;
       for(const t of fresh){seen.add(t.actionId);counts.set(t.traderAddress,(counts.get(t.traderAddress)||0)+1);
         if(t.usdPrice)priceUsd=t.usdPrice;if(t.nativeVolume>0&&t.usdVolume>0)solUsd=t.usdVolume/t.nativeVolume;
-        const ts=Date.parse(t.timestamp);const isEngine=t.traderAddress===CONFIG.wallet;
+        const ts=Date.parse(t.timestamp);const isEngine=t.traderAddress===(CONFIG.wallet||(S&&S.wallet)||'-');
         const real=t.type==='buy'&&!isEngine&&!t.isMev&&!(t.holderTags||[]).includes('bundler')&&t.nativeVolume>=R.minRealBuySol&&(counts.get(t.traderAddress)||0)<R.botTradesPerHour;
         if(real)lastReal=Math.max(lastReal,ts);
         if(init)continue;
@@ -819,7 +819,7 @@ function live(){
 
 /* ---------- verify ---------- */
 function renderVerify(s){
-  const m=CONFIG.mint,w=CONFIG.wallet;
+  const m=CONFIG.mint,w=CONFIG.wallet||(s&&s.wallet)||'';
   const rows=[
     ['Token ($DEFIB)',m?m:'Posted at launch',m?[['Copy',()=>copy(m)],['Solscan','https://solscan.io/token/'+m],['pump.fun','https://pump.fun/coin/'+m]]:[]],
     ['Engine wallet',w?w:'Posted at launch',w?[['Copy',()=>copy(w)],['Solscan','https://solscan.io/account/'+w]]:[]],
@@ -832,7 +832,15 @@ function renderVerify(s){
   $('ver').querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>rows[b.dataset.r][2][b.dataset.a][1]());
 }
 renderVerify(null);
-if(LIVE)live();else replay();
+/* live once the engine has seen the coin on chain; until then the dry run keeps playing */
+const getState=async()=>{try{const r=await fetch(CONFIG.state+'?t='+Date.now(),{cache:'no-store'});return r.ok?await r.json():null}catch(e){return null}};
+(async()=>{
+  if(!LIVE){replay();return}
+  const s=await getState();
+  if(s&&s.phase&&s.mint===CONFIG.mint){live();return}
+  replay();renderVerify(s);
+  setInterval(async()=>{const s=await getState();if(s&&s.phase&&s.mint===CONFIG.mint)location.reload()},30000);
+})();
 }
 </script>
 </body>
