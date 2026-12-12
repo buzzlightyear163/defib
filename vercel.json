@@ -1,0 +1,12 @@
+{
+  "outputDirectory": "site",
+  "buildCommand": "",
+  "installCommand": "",
+  "framework": null,
+  "git": {
+    "deploymentEnabled": {
+      "data": false,
+      "selftest": false
+    }
+  }
+}

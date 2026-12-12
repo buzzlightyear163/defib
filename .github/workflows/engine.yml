@@ -1,0 +1,42 @@
+name: engine
+# The engine runs as one long job (about 5 h 40 min), then starts the next run
+# itself. The schedule below only restarts the chain if it ever breaks, and does
+# nothing until a mint is set in engine/config.json.
+on:
+  schedule:
+    - cron: "13,43 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: engine
+  cancel-in-progress: false
+permissions:
+  contents: write
+  actions: write
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: engine/package-lock.json
+      - run: npm ci --prefix engine --no-audit --no-fund
+      - name: Load the last state
+        run: |
+          rm -rf state && mkdir -p state
+          if git fetch -q origin data 2>/dev/null; then git archive origin/data | tar -x -C state; fi
+      - name: Run the engine
+        env:
+          DEFIB_KEY: ${{ secrets.DEFIB_KEY }}
+          RPC_URL: ${{ secrets.RPC_URL }}
+          PUSH_URL: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+        run: node engine/defib.cjs state/state.json
+      - name: Start the next run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f state/.chain ]; then gh workflow run engine.yml --ref main -R ${{ github.repository }}; else echo "no mint yet, chain not started"; fi

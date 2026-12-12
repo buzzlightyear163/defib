@@ -1,0 +1,19 @@
+{
+  "name": "defib-engine",
+  "private": true,
+  "version": "1.0.0",
+  "description": "DEFIB engine: creator fees charge it, it fires one buy of $DEFIB when the chart flatlines or drops a step, and burns every token in the same transaction.",
+  "scripts": {
+    "run": "node defib.cjs ../state/state.json",
+    "selftest": "node selftest.cjs ../out/selftest.json"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@pump-fun/pump-sdk": "4.3.1",
+    "@pump-fun/pump-swap-sdk": "2.2.0",
+    "@solana/spl-token": "^0.4.9",
+    "@solana/web3.js": "^1.98.0",
+    "bn.js": "^5.2.1",
+    "bs58": "^6.0.0"
+  }
+}

@@ -1,0 +1,36 @@
+name: selftest
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["engine/**", ".github/workflows/selftest.yml"]
+concurrency:
+  group: selftest
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: engine/package-lock.json
+      - run: npm ci --prefix engine --no-audit --no-fund
+      - name: Simulate feed, claim and shocks on mainnet (nothing is signed or sent)
+        env:
+          RPC_URL: ${{ secrets.RPC_URL }}
+        run: mkdir -p out && node engine/selftest.cjs out/selftest.json
+      - name: Publish to the selftest branch
+        if: always()
+        run: |
+          mkdir -p out && cd out
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json
+          git init -q && git checkout -q -b selftest
+          git add -A
+          git -c user.name="defib-engine" -c user.email="engine@users.noreply.github.com" commit -qm "selftest ${{ github.run_id }}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" selftest

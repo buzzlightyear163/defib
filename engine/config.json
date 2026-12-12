@@ -1,0 +1,21 @@
+{
+  "mint": "",
+  "wallet": "",
+  "rules": {
+    "flatlineSec": 30,
+    "stepPct": 5,
+    "minRealBuySol": 0.1,
+    "botTradesPerHour": 30,
+    "armPctOfPool": 0.3,
+    "minArmSol": 0.1,
+    "maxShockPctOfPool": 1.5,
+    "cooldownSec": 60
+  },
+  "reserveSol": 0.05,
+  "slippagePct": 3,
+  "claimEverySec": 120,
+  "minClaimSol": 0.005,
+  "pollMs": 2000,
+  "publishEverySec": 60,
+  "runMinutes": 340
+}
