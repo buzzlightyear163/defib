@@ -1,0 +1,34 @@
+{
+ "version": 1,
+ "shocks": [],
+ "claims": [],
+ "totals": {
+  "shocks": 0,
+  "solBought": 0,
+  "tokensBurned": 0,
+  "feesClaimedSol": 0
+ },
+ "mint": "8iWdvYLVABUJzXuePSHkARddAUq82MqAhS1NLwsYjAHW",
+ "wallet": null,
+ "rules": {
+  "flatlineSec": 30,
+  "stepPct": 5,
+  "minRealBuySol": 0.1,
+  "botTradesPerHour": 30,
+  "armPctOfPool": 0.3,
+  "minArmSol": 0.1,
+  "maxShockPctOfPool": 1.5,
+  "cooldownSec": 60
+ },
+ "run": {
+  "startedAt": "2026-12-19T11:05:48.890Z",
+  "endsAt": "2026-12-19T11:25:48.890Z",
+  "rpc": "api.mainnet-beta.solana.com",
+  "notes": [
+   "no DEFIB_KEY secret: watches, never fires"
+  ]
+ },
+ "status": "waiting",
+ "phase": null,
+ "updated": "2026-12-19T11:22:21.761Z"
+}
